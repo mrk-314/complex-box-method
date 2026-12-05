@@ -20,7 +20,7 @@ button:hover:not(:disabled){background:#eaf0ff}button:focus-visible,input:focus-
 table{border-collapse:separate;border-spacing:5px;width:100%;max-width:590px;margin:0 auto 8px;table-layout:fixed}tr:first-child td:first-child{width:24%}th,td{padding:0;text-align:center}
 .slot{width:100%;min-height:50px;padding:6px;border-style:dashed;background:#f7f9fe}.slot.filled{border-style:solid;background:#ebf1fd}.slot:disabled{opacity:1;color:var(--ink)}
 td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px;padding:6px}input{width:100%;min-width:0;min-height:44px;border:1px solid #8293af;border-radius:7px;background:#fff;color:var(--ink);padding:7px;text-align:center}input:disabled{border-color:transparent;background:transparent;opacity:1;color:var(--muted)}input[aria-invalid=true]{border:2px solid var(--bad);background:#fff2f2}
-.extra{margin:12px 0;background:#f5f7fc;border-radius:10px;padding:11px 12px}.extra label{font-weight:700;display:block}.extra input{max-width:220px;margin-top:6px;text-align:left}.extra p{font-size:.9rem;color:var(--muted);margin-top:4px}
+.extra{margin:12px 0;background:#f5f7fc;border-radius:10px;padding:11px 12px}.extra label{font-weight:700;display:flex;flex-direction:column;align-items:flex-start;gap:3px}.math,.math-entry{font-family:Cambria Math,STIX Two Math,Georgia,serif;font-size:1.19rem}.math sup{font-size:.72em;line-height:0}.math-entry{font-size:1.19rem}.focus-cell{background:#edf1ff;border:2px solid #526be0}.locked-product{display:block;padding:6px 3px;color:var(--ink)}.extra input{max-width:220px;margin-top:6px;text-align:left}.extra p{font-size:.9rem;color:var(--muted);margin-top:4px}
 .actions{margin-top:12px}.square-tool{color:var(--brand);background:#f4f6ff;font-size:1.1rem;min-width:49px}.square-tool:disabled{opacity:.48}.feedback{margin-top:10px;min-height:1.45em;font-weight:650;color:var(--muted)}.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}summary{cursor:pointer;font-weight:650;color:var(--brand)}details{margin-top:14px;font-size:.9rem}details p{margin-top:5px;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:430px){main{padding-inline:9px}.row{align-items:flex-start}.modes button{padding-inline:8px;font-size:.88rem}table{border-spacing:4px}td{padding:4px}.card{border-radius:13px}}
@@ -35,10 +35,10 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
 <form id="exercise" novalidate>
 <h2 id="step" tabindex="-1"></h2><p class="instruction" id="instruction"></p>
 <div id="workspace"></div>
-<div class="actions"><button class="primary" id="check" type="submit">Check</button><button id="square" class="square-tool" type="button" aria-label="Insert exponent 2" title="Insert ^2 in a product box">x²</button><button id="hint" type="button">Hint</button><button id="reset" type="button">Start over</button><button id="next" type="button">New problem</button></div>
+<div class="actions"><button class="primary" id="check" type="submit">Check</button><button id="square" class="square-tool" type="button" aria-label="Insert exponent 2" title="Insert ² in a product box">x²</button><button id="hint" type="button">Hint</button><button id="reset" type="button">Start over</button><button id="next" type="button">New problem</button></div>
 <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
 </form>
-<details><summary>How do I type my answers?</summary><p>Type <b>i</b> for the imaginary unit. To type i², type <b>i</b> and click <b>x²</b>, or press <kbd>Shift</kbd> + <kbd>6</kbd> to type <b>^</b>, then type <b>2</b>. For example, enter <b>-10i^2</b> in a product box and <b>22-7i</b> for the final answer. Spaces don’t matter.</p></details>
+<details><summary>How do I type my answers?</summary><p>Type <b>i</b> for the imaginary unit. To type i², type <b>i</b> and click <b>x²</b>, or press <kbd>Shift</kbd> + <kbd>6</kbd> to type <b>^</b>, then type <b>2</b>. The box displays <b>i²</b> either way. For example, enter <b>−10i²</b> in a product box and <b>22-7i</b> for the final answer. Spaces don’t matter.</p></details>
 </section>
 </main>
 <script>
@@ -52,6 +52,8 @@ const hints=['The colors show which terms belong to the same factor. Either fact
 const cellNames=['Top left','Top right','Bottom left','Bottom right'];
 const minus=n=>String(n).replace('-','−');
 function term(n,p,typed=false){if(p===0)return typed?String(n):minus(n);return (n===-1?(typed?'-':'−'):n===1?'':typed?String(n):minus(n))+'i'+(p===2?(typed?'^2':'²'):'')}
+function mathTerm(n,p){return '<span class="math">'+(p===0?minus(n):(n===-1?'−':n===1?'':minus(n))+'<i>i</i>'+(p===2?'<sup>2</sup>':''))+'</span>'}
+function displayEntry(s){return s.replace(/\^2/g,'²').replace(/-/g,'−')}
 function factor([a,b]){return '('+minus(a)+(b<0?' − ':' + ')+term(Math.abs(b),1)+')'}
 function ids(){return factors.flatMap((f,g)=>f.map((n,p)=>({id:g*2+p,g,p,n})))}
 function validHeaders(s){return s.length===4&&s.every(v=>Number.isInteger(v)&&v>=0&&v<4)&&new Set(s).size===4&&Math.floor(s[0]/2)===Math.floor(s[1]/2)&&Math.floor(s[2]/2)===Math.floor(s[3]/2)}
@@ -73,13 +75,23 @@ function draw(){
  $('square').disabled=success||(mode==='guided'&&stage!==1);$('hint').hidden=success||mode==='independent';$('check').disabled=success;$('next').classList.toggle('primary',success);$('check').textContent=mode==='guided'?'Check step':'Check problem';
  const terms=ids(),available=movable();
  const slot=(idx,name)=>{const t=terms[slots[idx]];return '<button type="button" class="slot '+(t?'filled '+(t.g?'b':'a'):'')+'" data-slot="'+idx+'" aria-label="'+name+': '+(t?term(t.n,t.p)+' (press to remove)':'empty')+'" '+(available?'':'disabled')+'>'+(t?term(t.n,t.p):'□')+'</button>'};
- const input=(key,label,disabled=false)=>'<input aria-label="'+label+'" spellcheck="false" autocomplete="off" autocapitalize="off" data-field="'+key+'" '+(disabled?'disabled':'')+'>';
- const cell=(idx)=>'<td>'+input('p'+idx,cellNames[idx]+' product',success||(mode==='guided'&&stage!==1))+'</td>';
+ const input=(key,label,disabled=false)=>'<input class="math-entry" aria-label="'+label+'" spellcheck="false" autocomplete="off" autocapitalize="off" data-field="'+key+'" '+(disabled?'disabled':'')+'>';
+ const calculation=validHeaders(slots)?compute(slots):null;
+ const powerIndex=calculation?calculation.products.findIndex(p=>p.p===2):-1;
+ const cell=(idx)=>{
+   const product=calculation?.products[idx];
+   const highlight=mode==='guided'&&stage===2&&idx===powerIndex;
+   const locked=!!product&&(success||(mode==='guided'&&stage>=2));
+   const contents=locked?'<span class="locked-product">'+(mode==='guided'&&stage>=3&&idx===powerIndex?mathTerm(-calculation.raw,0):mathTerm(product.n,product.p))+'</span>':input('p'+idx,cellNames[idx]+' product',mode==='guided'&&stage===0);
+   return '<td'+(highlight?' class="focus-cell"':'')+'>'+contents+'</td>';
+ };
  const chips=available?'<div class="chips" aria-label="Signed terms">'+terms.map(t=>'<button type="button" class="chip '+(t.g?'b':'a')+'" data-term="'+t.id+'" draggable="'+!slots.includes(t.id)+'" aria-pressed="'+(t.id===selected)+'" '+(slots.includes(t.id)?'disabled':'')+'>'+term(t.n,t.p)+'</button>').join('')+'</div>':'';
  const grid='<table aria-label="Multiplication box"><tbody><tr><td style="background:transparent;border:0" aria-hidden="true"></td><th scope="col">'+slot(0,'First top header')+'</th><th scope="col">'+slot(1,'Second top header')+'</th></tr><tr><th scope="row">'+slot(2,'First left header')+'</th>'+cell(0)+cell(1)+'</tr><tr><th scope="row">'+slot(3,'Second left header')+'</th>'+cell(2)+cell(3)+'</tr></tbody></table>';
- const extra=(key,label,tip,disabled)=>'<div class="extra"><label>'+label+input(key,label,disabled)+'</label>'+(tip?'<p>'+tip+'</p>':'')+'</div>';
- $('workspace').innerHTML=chips+grid+(mode==='independent'||stage>=2?extra('replace','i² box simplifies to','Enter the replacement for the entire i² product.',success||(mode==='guided'&&stage>2)):'')+(mode==='independent'||stage>=3?extra('final','Final answer','Use a + bi form.',success):'');
- $('workspace').querySelectorAll('input').forEach(el=>el.value=values[el.dataset.field]??'');
+ const extra=(key,label,tip,disabled,formatted=label)=>'<div class="extra"><label><span>'+formatted+'</span>'+input(key,label,disabled)+'</label>'+(tip?'<p>'+tip+'</p>':'')+'</div>';
+ const guidedPrompt=mode==='guided'&&calculation?'What does '+mathTerm(calculation.raw,2)+' simplify to?':'i² box simplifies to';
+ const plainPrompt=mode==='guided'&&calculation?'What does '+term(calculation.raw,2)+' simplify to?':'i² box simplifies to';
+ $('workspace').innerHTML=chips+grid+(mode==='independent'||stage>=2?extra('replace',plainPrompt,mode==='guided'?'':'Enter the replacement for the entire i² product.',success||(mode==='guided'&&stage>2),guidedPrompt):'')+(mode==='independent'||stage>=3?extra('final','Final answer','Use a + bi form.',success):'');
+ $('workspace').querySelectorAll('input').forEach(el=>el.value=displayEntry(values[el.dataset.field]??''));
 }
 function place(slotIndex,id){
  if(!movable())return;
@@ -103,7 +115,17 @@ function submit(){
  stage++;draw();say('Correct. Keep going!','good');$('step').focus();
 }
 $('exercise').addEventListener('submit',e=>{e.preventDefault();submit()});
-$('workspace').addEventListener('input',e=>{if(e.target.dataset.field){values[e.target.dataset.field]=e.target.value;e.target.removeAttribute('aria-invalid')}});
+$('workspace').addEventListener('input',e=>{
+ const el=e.target,key=el.dataset.field;
+ if(!key||e.isComposing)return;
+ const typed=el.value,shown=displayEntry(typed);
+ if(shown!==typed){
+   const start=displayEntry(typed.slice(0,el.selectionStart??typed.length)).length;
+   const end=displayEntry(typed.slice(0,el.selectionEnd??typed.length)).length;
+   el.value=shown;el.setSelectionRange(start,end);
+ }
+ values[key]=el.value;el.removeAttribute('aria-invalid');
+});
 $('workspace').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.term!==undefined){const id=Number(b.dataset.term);selected=selected===id?null:id;$('workspace').querySelectorAll('[data-term]').forEach(x=>x.setAttribute('aria-pressed',Number(x.dataset.term)===selected));say(selected===null?'':'Now choose a header spot.');}
  if(b.dataset.slot!==undefined)place(Number(b.dataset.slot),selected);
@@ -124,7 +146,7 @@ $('square').addEventListener('click',()=>{
   const at=field.selectionStart??field.value.length;
   const end=field.selectionEnd??at;
   field.focus();
-  field.setRangeText('^2',at,end,'end');
+  field.setRangeText('²',at,end,'end');
   field.dispatchEvent(new Event('input',{bubbles:true}));
 });
 $('hint').addEventListener('click',()=>say(hints[stage]));
