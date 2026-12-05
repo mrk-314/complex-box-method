@@ -70,10 +70,28 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
 <label id="imag-kind-wrap">Problem type <select id="imag-kind"><option value="mixed">Mixed</option><option value="root">Negative square roots</option><option value="unit">Single imaginary terms</option><option value="power">Powers of i</option><option value="scale">Real × imaginary</option><option value="iproduct">Imaginary × imaginary</option></select></label>
 <form id="imag-form" novalidate>
 <div class="problem" id="imag-expression"></div>
-<div class="extra" id="imag-answer-panel"><label>Simplified answer<input class="math-entry" id="imag-answer" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p>For example, type <b>15i</b> or <b>−15</b>. Leave out a coefficient of 1 before <i>i</i>.</p></div>
-<div class="actions"><button id="imag-check" class="primary" type="submit">Check answer</button><button id="imag-hint" type="button">Hint</button><button id="imag-next" type="button">New problem</button></div>
+<div class="extra" id="imag-answer-panel"><p id="imag-guide" hidden></p><label><span id="imag-answer-label">Simplified answer</span><input aria-describedby="imag-entry-help" class="math-entry" id="imag-answer" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p id="imag-entry-help">For example, type <b>15i</b> or <b>−15</b>. Leave out a coefficient of 1 before <i>i</i>.</p></div>
+<div class="actions"><button id="imag-check" class="primary" type="submit">Check answer</button><button id="imag-square" class="square-tool" type="button" aria-label="Insert exponent 2" title="Insert ²" hidden>x²</button><button id="imag-hint" type="button">Hint</button><button id="imag-next" type="button">New problem</button></div>
 <p id="imag-feedback" class="feedback" role="status"></p>
 </form>
+<details id="imag-teacher-settings" hidden>
+ <summary>Teacher settings</summary>
+ <p>Choose the size and signs of the numbers in new problems. For negative square roots, the range controls the number before it is squared. The number under the radical stays negative.</p>
+ <form id="imag-teacher-form" novalidate>
+  <div class="settings-grid">
+   <label>Smallest magnitude<input id="imag-min" type="number" min="1" max="20" inputmode="numeric" value="1"></label>
+   <label>Largest magnitude<input id="imag-max" type="number" min="1" max="20" inputmode="numeric" value="15"></label>
+   <label class="full">Starting signs<select id="imag-signs"><option value="random">Random signs</option><option value="positive">All positive</option></select></label>
+  </div>
+  <button type="submit">Apply settings</button>
+ </form>
+ <div class="share-box">
+  <label for="imag-student-link">Student link for current settings</label>
+  <div class="row"><input id="imag-student-link" type="url" readonly><button id="imag-copy-link" type="button">Copy link</button></div>
+  <p>This link uses the selected problem type and settings and hides this panel.</p>
+ </div>
+ <p id="imag-settings-message" class="settings-message" role="status"></p>
+</details>
 </section>
 <section class="card module" id="builder" hidden aria-label="Assignment Builder">
 <h2 id="builder-title" tabindex="-1">Assignment Builder</h2>
@@ -113,6 +131,8 @@ function makePreset(min,max,signs){
 const query=new URLSearchParams(location.search);
 const preset=query.get('practice')==='assigned'?makePreset(query.get('min'),query.get('max'),query.get('signs')):null;
 let settings=preset||defaults;
+const imagPreset=query.get('practice')==='imaginary'?makePreset(query.get('min'),query.get('max'),query.get('signs')):null;
+let imagSettings=imagPreset||{min:1,max:15,signs:'random'};
 let mode='guided', stage=0, solved=0, success=false, factors=example, slots=[], values={}, selected=null, lastProduct=null, combineStep=0, picks=[], operation=null, identified=false, mixBag=[];
 const opNames={add:'Add',subtract:'Subtract',multiply:'Multiply'};
 const opSigns={add:' + ',subtract:' − ',multiply:' '};
@@ -410,12 +430,13 @@ const imaginaryHints={
  iproduct:'Multiply the two coefficients, then replace i · i with −1.'
 };
 function rollImag(){
- const n=()=>{const m=1+Math.floor(Math.random()*15);return Math.random()<.45?-m:m};
+ const mag=()=>imagSettings.min+Math.floor(Math.random()*(imagSettings.max-imagSettings.min+1));
+ const n=()=>{const m=mag();return imagSettings.signs==='random'&&Math.random()<.45?-m:m};
  const t=$('imag-kind').value, options=Object.keys(imaginaryHints);
  let old=JSON.stringify(imagProblem);
  for(let i=0;i<12;i++){
   const k=t==='mixed'?options[Math.floor(Math.random()*options.length)]:t;
-  const result=k==='root'?[k,(2+Math.floor(Math.random()*14))**2]:k==='unit'?[k,n()]:k==='power'?[k,n(),2]:[k,n(),n()];
+  const result=k==='root'?[k,mag()**2]:k==='unit'?[k,n()]:k==='power'?[k,n(),2]:[k,n(),n()];
   if(JSON.stringify(result)!==old||i===11)return result;
  }
 }
@@ -476,10 +497,30 @@ function setImagResult(result){
  if(result==='incorrect')answer.setAttribute('aria-invalid','true');
  else answer.removeAttribute('aria-invalid');
 }
+let imagStage=0;
+const imagEntryHelp=$('imag-entry-help').innerHTML;
+function setImagStage(stage){
+ imagStage=stage;
+ const guide=$('imag-guide'), answer=$('imag-answer'), label=$('imag-answer-label');
+ guide.hidden=stage===0;
+ $('imag-square').hidden=stage!==1;
+ $('imag-check').textContent=stage===1?'Check step':'Check answer';
+ label.textContent=stage===1?'Product before simplifying':'Simplified answer';
+ const [,a,b]=imagProblem;
+ guide.innerHTML=stage===1?'Step 1 of 2: Multiply the coefficients '+minus(a)+' and '+minus(b)+'. Write <i>i</i> · <i>i</i> as <i>i</i><sup>2</sup>.':stage===2?'Step 2 of 2: What does '+mathTerm(a*b,2)+' simplify to?':'';
+ $('imag-entry-help').innerHTML=stage===1?'Use <b>x²</b>, or press <kbd>Shift</kbd> + <kbd>6</kbd> and then <b>2</b>. Leave out a coefficient of 1 before <i>i</i>.':stage===2?'Enter the final answer as a real number.':imagEntryHelp;
+ answer.value='';setImagResult('');
+}
+function startImagGuide(){
+ setImagStage(1);
+ imagFeedback('Let’s work through it together.');
+ $('imag-answer').focus();
+}
 function newImag(p){
  imagProblem=p;imagDone=false;
+ setImagStage(0);
  $('imag-expression').innerHTML=showProblem(p);
- $('imag-answer').value='';setImagResult('');$('imag-answer').disabled=false;
+ $('imag-answer').disabled=false;
  $('imag-check').disabled=false;$('imag-hint').disabled=false;
  $('imag-next').disabled=!!assignment;$('imag-next').textContent=assignment?'Next problem':'New problem';
  $('imag-score').textContent=assignment?'':imagCount+' solved this session';
@@ -491,6 +532,25 @@ function imagFeedback(msg,kind=''){
 $('imag-form').addEventListener('submit',e=>{
  e.preventDefault();if(imagDone)return;
  const el=$('imag-answer'), an=imaginaryAnswer(imagProblem);
+ if(imagProblem[0]==='iproduct'){
+  const [,a,b]=imagProblem;
+  if(imagStage===1){
+   if(checkTerm(el.value,a*b,2)){
+    setImagStage(2);
+    imagFeedback('Now simplify the product.');
+   }else if(checkTerm(el.value,a*b,1)||checkTerm(el.value,a*b,0)){
+    imagFeedback('You have the coefficient. Include i² because both factors have an i.');
+   }else{
+    imagFeedback('Multiply '+minus(a)+' by '+minus(b)+', then attach i².');
+   }
+   el.focus();return;
+  }
+  if(!checkTerm(el.value,an.n,an.p)){
+   if(imagStage===0)startImagGuide();
+   else{imagFeedback('Replace i² with −1, then multiply '+minus(a*b)+' by −1.');el.focus()}
+   return;
+  }
+ }
  if(!checkTerm(el.value,an.n,an.p)){
   setImagResult('incorrect');
   imagFeedback('Not quite. Simplify to one real or imaginary term, then try again.','bad');el.focus();return;
@@ -507,9 +567,40 @@ $('imag-answer').addEventListener('input',e=>{
  if(raw!==next){const at=displayEntry(raw.slice(0,el.selectionStart??raw.length)).length;el.value=next;el.setSelectionRange(at,at)}
  if(el.getAttribute('aria-invalid')==='true'){setImagResult('');imagFeedback('')}
 });
-$('imag-hint').addEventListener('click',()=>imagFeedback(imaginaryHints[imagProblem[0]]));
+$('imag-square').addEventListener('click',()=>{
+ const el=$('imag-answer');
+ if(imagStage!==1||el.disabled)return;
+ const start=el.selectionStart??el.value.length, end=el.selectionEnd??start;
+ el.focus();el.setRangeText('²',start,end,'end');
+});
+$('imag-hint').addEventListener('click',()=>{
+ if(imagProblem[0]!=='iproduct'){imagFeedback(imaginaryHints[imagProblem[0]]);return}
+ const [,a,b]=imagProblem;
+ if(imagStage===0)startImagGuide();
+ else if(imagStage===1)imagFeedback('Multiply '+minus(a)+' by '+minus(b)+'. Keep i² in this step.');
+ else imagFeedback('Replace i² with −1, then multiply '+minus(a*b)+' by −1.');
+});
 $('imag-next').addEventListener('click',()=>{if(assignment)nextAssigned();else{newImag(rollImag());$('imag-answer').focus()}});
-$('imag-kind').addEventListener('change',()=>{if(!assignment)newImag(rollImag())});
+function publishImagLink(){
+ const url=new URL(location.href);
+ url.hash='';url.search='';
+ url.searchParams.set('practice','imaginary');
+ for(const [key,value] of Object.entries(imagSettings))url.searchParams.set(key,value);
+ url.searchParams.set('kind',$('imag-kind').value);
+ $('imag-student-link').value=url.href;
+}
+function imagTeacherMessage(msg,bad=false){
+ const el=$('imag-settings-message');el.textContent=msg;el.classList.toggle('bad',bad);
+}
+$('imag-teacher-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(assignment||imagPreset||preset)return;
+ const update=makePreset($('imag-min').value,$('imag-max').value,$('imag-signs').value);
+ if(!update){imagTeacherMessage('Use whole numbers from 1 to 20, with the smallest no larger than the largest.',true);return}
+ imagSettings=update;newImag(rollImag());publishImagLink();imagTeacherMessage('Settings applied. The student link has been updated.');
+});
+$('imag-copy-link').addEventListener('click',()=>copyCurrent($('imag-student-link'),imagTeacherMessage));
+$('imag-kind').addEventListener('change',()=>{if(!assignment&&!imagPreset){newImag(rollImag());publishImagLink()}});
 function tellBuilder(s,bad=false){const el=$('builder-message');el.textContent=s;el.classList.toggle('bad',bad)}
 function drawFields(values=[]){
  const kind=$('build-kind').value;
@@ -592,7 +683,7 @@ $('copy-completion').addEventListener('click',async()=>{
  catch{$('completion-copy-fallback').hidden=false;$('completion-copy-fallback').value=msg;$('completion-copy-fallback').focus();$('completion-copy-fallback').select();$('completion-feedback').textContent='Press Ctrl+C or Command+C to copy the selected text.'}
 });
 document.querySelectorAll('[data-section]').forEach(b=>b.addEventListener('click',()=>{
- if(assignment||preset)return;
+ if(assignment||preset||imagPreset)return;
  revealView(b.dataset.section);
  const focus={complex:'step',imag:'imag-title',builder:'builder-title'};
  $(focus[view]).focus();
@@ -606,15 +697,21 @@ if(assignment){
  }catch{}
  loadAssigned(false);
 }else{
- $('sections').hidden=!!preset;
+ $('sections').hidden=!!preset||!!imagPreset;
  if(loaded.invalid)$('broken-set').hidden=false;
- newImag(worksheet[0]);
- if(!preset){restoreDraft();drawFields();drawDraft()}
+ if(imagPreset){
+  const kind=query.get('kind');
+  if(Object.hasOwn(imaginaryHints,kind))$('imag-kind').value=kind;
+  $('imag-kind').disabled=true;
+  newImag(rollImag());revealView('imag');
+ }else newImag(worksheet[0]);
+ if(!preset&&!imagPreset){restoreDraft();drawFields();drawDraft();publishImagLink()}
  restart(preset?randomProblem(null):example,nextOperation());
 }
 
 
 $('teacher-settings').hidden=!!preset||!!assignment;
+$('imag-teacher-settings').hidden=!!preset||!!imagPreset||!!assignment;
 window.addEventListener('hashchange',()=>location.reload());
 </script>
 </body>
