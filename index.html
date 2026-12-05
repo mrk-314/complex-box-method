@@ -503,7 +503,7 @@ function setImagStage(stage){
  imagStage=stage;
  const guide=$('imag-guide'), answer=$('imag-answer'), label=$('imag-answer-label');
  guide.hidden=stage===0;
- $('imag-square').hidden=stage!==1;
+ $('imag-square').hidden=imagProblem[0]!=='iproduct'||stage===2;
  $('imag-check').textContent=stage===1?'Check step':'Check answer';
  label.textContent=stage===1?'Product before simplifying':'Simplified answer';
  const [,a,b]=imagProblem;
@@ -520,7 +520,7 @@ function newImag(p){
  imagProblem=p;imagDone=false;
  setImagStage(0);
  $('imag-expression').innerHTML=showProblem(p);
- $('imag-answer').disabled=false;
+ $('imag-answer').disabled=false;$('imag-square').disabled=false;
  $('imag-check').disabled=false;$('imag-hint').disabled=false;
  $('imag-next').disabled=!!assignment;$('imag-next').textContent=assignment?'Next problem':'New problem';
  $('imag-score').textContent=assignment?'':imagCount+' solved this session';
@@ -546,7 +546,9 @@ $('imag-form').addEventListener('submit',e=>{
    el.focus();return;
   }
   if(!checkTerm(el.value,an.n,an.p)){
-   if(imagStage===0)startImagGuide();
+   if(imagStage===0&&checkTerm(el.value,a*b,2)){
+    setImagStage(2);imagFeedback('Now simplify the product.');el.focus();
+   }else if(imagStage===0)startImagGuide();
    else{imagFeedback('Replace i² with −1, then multiply '+minus(a*b)+' by −1.');el.focus()}
    return;
   }
@@ -556,7 +558,7 @@ $('imag-form').addEventListener('submit',e=>{
   imagFeedback('Not quite. Simplify to one real or imaginary term, then try again.','bad');el.focus();return;
  }
  imagDone=true;imagCount++;
- setImagResult('correct');el.disabled=true;$('imag-check').disabled=true;$('imag-hint').disabled=true;$('imag-next').disabled=false;
+ setImagResult('correct');el.disabled=true;$('imag-square').disabled=true;$('imag-check').disabled=true;$('imag-hint').disabled=true;$('imag-next').disabled=false;
  $('imag-next').textContent=assignment&&cursor===assignment.items.length-1?'See completion':assignment?'Next problem':'New problem';
  $('imag-score').textContent=assignment?'':imagCount+' solved this session';
  imagFeedback('Correct!','good');recordCompletion();$('imag-next').focus();
@@ -569,7 +571,7 @@ $('imag-answer').addEventListener('input',e=>{
 });
 $('imag-square').addEventListener('click',()=>{
  const el=$('imag-answer');
- if(imagStage!==1||el.disabled)return;
+ if(imagProblem[0]!=='iproduct'||imagStage===2||el.disabled)return;
  const start=el.selectionStart??el.value.length, end=el.selectionEnd??start;
  el.focus();el.setRangeText('²',start,end,'end');
 });
