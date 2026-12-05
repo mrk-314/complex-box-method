@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Complex Numbers · Box Method Practice</title>
+<title>Complex Numbers · Mixed Practice</title>
 <style>
 :root{color-scheme:light;--ink:#17223b;--muted:#46546e;--line:#b7c4d8;--brand:#283da1;--bg:#eef3fb;--good:#13613e;--bad:#922b31}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 system-ui,sans-serif}
@@ -11,7 +11,7 @@ main{max-width:780px;margin:auto;padding:26px 16px 40px}
 h1,h2,p{margin:0}h1{font-size:clamp(1.7rem,5vw,2.65rem);line-height:1.08;letter-spacing:-.035em}h2{font-size:1.1rem}
 .eyebrow{font-size:.8rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--brand);margin-bottom:6px}.intro{margin:8px 0 18px;color:var(--muted)}
 .card{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(12px,4vw,28px);box-shadow:0 6px 18px #203b7510}
-.row,.chips,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row{justify-content:space-between}.modes{display:flex;gap:6px;flex-wrap:wrap}.count{color:var(--muted);font-size:.9rem;font-weight:650}
+.operation-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.operation-choices button{min-height:52px;padding:5px;color:var(--brand);background:#f3f6ff}.term-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.term-card{display:grid;place-items:center;min-height:70px;padding:5px;border-radius:8px;background:#f0f4fb;border:1px solid var(--line);text-align:center}.term-card.picked-real{background:#e2f2e7}.term-card.picked-imag{background:#f0e7ff}.rewrite-line{margin:10px 0;text-align:center;color:var(--muted)}.row,.chips,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row{justify-content:space-between}.modes{display:flex;gap:6px;flex-wrap:wrap}.count{color:var(--muted);font-size:.9rem;font-weight:650}
 button,input{font:inherit}button{min-height:44px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:8px 12px;font-weight:650;cursor:pointer}
 button:hover:not(:disabled){background:#eaf0ff}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #4768ec;outline-offset:2px}button:disabled{cursor:default}
 .mode[aria-pressed=true],button.primary{background:var(--brand);color:white;border-color:var(--brand)}button.primary:hover:not(:disabled){background:#1c2e80}button.primary:disabled{opacity:.55}
@@ -28,7 +28,7 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
 </head>
 <body>
 <main>
-<header><p class="eyebrow">Complex numbers</p><h1>Multiply with the box method</h1><p class="intro">Place the terms, multiply the four boxes, then write your answer in <i>a</i> + <i>bi</i> form.</p></header>
+<header><p class="eyebrow">Complex numbers</p><h1>Practice with complex numbers</h1><p class="intro">Choose the operation, then combine like terms or use the box method. Write your answer in <i>a</i> + <i>bi</i> form.</p></header>
 <section class="card" aria-label="Practice">
 <div class="row"><div class="modes" aria-label="Practice mode"><button class="mode" id="guided" data-mode="guided" aria-pressed="true">Guided Practice</button><button class="mode" id="independent" data-mode="independent" aria-pressed="false">Independent Practice</button></div><span class="count" id="count"></span></div>
 <div class="problem" id="problem"></div>
@@ -45,7 +45,9 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
 'use strict';
 const $=id=>document.getElementById(id);
 const example=[[3,2],[4,-5]];
-let mode='guided', stage=0, solved=0, success=false, factors=example, slots=[], values={}, selected=null, lastProduct=null, combineStep=0, picks=[];
+let mode='guided', stage=0, solved=0, success=false, factors=example, slots=[], values={}, selected=null, lastProduct=null, combineStep=0, picks=[], operation=null, identified=false, mixBag=[];
+const opNames={add:'Add',subtract:'Subtract',multiply:'Multiply'};
+const opSigns={add:' + ',subtract:' − ',multiply:' '};
 const combineHeadings=['4a. Select the real terms','4b. Add the real terms','4c. Select the imaginary terms','4d. Add the imaginary terms','4e. Write the final answer'];
 const combineDirections=['Click the two terms in the box that do not have i.','Add the two green terms.','Click the two terms in the box that have i.','Add the two purple terms.','Put your two totals together in a + bi form.'];
 const combineHints=['Look for the two plain numbers. The i² product is now a real number.','Add the two real numbers, keeping their signs.','Both of these terms still have i.','Add the coefficients and keep the i. If they cancel, enter 0.','Write the real total first and the imaginary total second. Omit any zero part.'];
@@ -66,22 +68,57 @@ function checkTerm(s,n,p){s=norm(s);if(!p)return /^[+-]?\d+$/.test(s)&&Number(s)
 function checkFinal(s,re,im){s=norm(s);if(im===0)return checkTerm(s,re,0)||new RegExp('^'+re+'[+-]0i$').test(s);if(re===0&&checkTerm(s,im,1))return true;const m=s.match(/^([+-]?\d+)([+-]\d*i)$/);return !!m&&checkTerm(m[1],re,0)&&checkTerm(m[2],im,1)}
 function say(s,kind=''){const el=$('feedback');el.textContent=s;el.className='feedback '+kind}
 function randomProblem(){const rnd=()=>{const n=1+Math.floor(Math.random()*6);return Math.random()<.48?-n:n};let f;do{f=[[rnd(),rnd()],[rnd(),rnd()]]}while(JSON.stringify(f)===JSON.stringify(factors));return f}
-function restart(f=factors){factors=f;slots=[null,null,null,null];values={};selected=null;lastProduct=null;combineStep=0;picks=[null,null,null,null];stage=0;success=false;draw();say('')}
+function nextOperation(){
+ if(!mixBag.length){
+   mixBag=Object.keys(opNames);
+   for(let i=mixBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mixBag[i],mixBag[j]]=[mixBag[j],mixBag[i]]}
+   if(mixBag[0]===operation)mixBag.push(mixBag.shift());
+ }
+ return mixBag.shift();
+}
+function restart(f=factors,op=operation){factors=f;operation=op;identified=false;slots=[null,null,null,null];values={};selected=null;lastProduct=null;combineStep=0;picks=[null,null,null,null];stage=0;success=false;draw();say('')}
 function movable(){return !success&&(mode==='independent'||stage===0)}
 function markInvalid(keys){document.querySelectorAll('#workspace input').forEach(el=>{if(keys.includes(el.dataset.field))el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')})}
-function inCombine(){return mode==='guided'&&stage===3}
+function isMultiply(){return operation==='multiply'}
+function multipleTerms(){return isMultiply()&&validHeaders(slots)?compute(slots):null}
+function totals(){
+ if(isMultiply())return multipleTerms();
+ const products=factors.flatMap((f,g)=>f.map((n,p)=>({n:operation==='subtract'&&g===1?-n:n,p})));
+ return {products,re:products[0].n+products[2].n,im:products[1].n+products[3].n};
+}
+function inCombine(){return identified&&mode==='guided'&&stage===3}
+function groupTile(idx,shown,clickable){
+ const group=picks[idx],tag=group==='real'?'Real':group==='imag'?'Imaginary':'';
+ const tagHtml=tag?'<span class="group-tag">'+tag+'</span>':'';
+ if(!clickable)return '<span class="locked-product">'+mathTerm(shown.n,shown.p)+tagHtml+'</span>';
+ const name=isMultiply()?cellNames[idx]:(idx<2?'First parentheses':'Second parentheses');
+ return '<button type="button" class="group-button'+(group?' picked-'+group:'')+'" data-group-cell="'+idx+'" aria-pressed="'+!!group+'" aria-disabled="'+!!group+'" aria-label="'+name+': '+term(shown.n,shown.p)+(tag?', '+tag+' selected':'')+'">'+mathTerm(shown.n,shown.p)+tagHtml+'</button>';
+}
+function chooseOperation(op){
+ if(identified)return;
+ if(op!==operation){say('Not quite. Look at the operation between the two parentheses.','bad');return}
+ identified=true;
+ stage=isMultiply()?0:mode==='independent'?3:operation==='subtract'?-1:3;
+ draw();say('Correct: '+opNames[op]+'.','good');$('step').focus();
+}
 function selecting(){return inCombine()&&(combineStep===0||combineStep===2)}
 function draw(){
- $('problem').innerHTML='<span class="a">'+factor(factors[0])+'</span><span class="b">'+factor(factors[1])+'</span>';
+ $('problem').innerHTML='<span class="a">'+factor(factors[0])+'</span>'+opSigns[operation]+'<span class="b">'+factor(factors[1])+'</span>';
  $('guided').setAttribute('aria-pressed',mode==='guided');$('independent').setAttribute('aria-pressed',mode==='independent');
  $('count').textContent=solved+' solved this session';
- $('step').textContent=success?'Problem complete':mode==='guided'?(inCombine()?combineHeadings[combineStep]:stepNames[stage]):'Solve the problem';
- $('instruction').textContent=success?'Try another problem when you’re ready.':mode==='guided'?(inCombine()?combineDirections[combineStep]:dirs[stage]):'Place the signed terms (drag or tap), enter the four products before simplifying i², then give your i² replacement and final answer. Check everything at once.';
- $('square').disabled=success||(mode==='guided'&&stage!==1);$('hint').hidden=success||mode==='independent';$('check').hidden=selecting();$('check').disabled=success||selecting();$('next').classList.toggle('primary',success);$('check').textContent=inCombine()?(combineStep===4?'Check final answer':'Check total'):mode==='guided'?'Check step':'Check problem';
+ $('step').textContent=success?'Problem complete':!identified?'What operation will you perform?':mode==='guided'?(inCombine()?(isMultiply()?combineHeadings[combineStep]:combineHeadings[combineStep].replace(/^4/,operation==='add'?'1':'2')):stage===-1?'1. Rewrite subtraction as addition':stepNames[stage]):'Solve the problem';
+ $('instruction').textContent=success?'Try another problem when you’re ready.':!identified?'Choose the operation shown in the expression.':mode==='guided'?(inCombine()?(isMultiply()?combineDirections[combineStep]:combineDirections[combineStep].replace('in the box ','shown ')):stage===-1?'Enter the opposite of each term in the second parentheses. Leave the first parentheses unchanged.':dirs[stage]):isMultiply()?'Place the signed terms (drag or tap), enter the four products before simplifying i², then give your i² replacement and final answer. Check everything at once.':'Combine the terms and enter the final answer in a + bi form.';
+ $('square').hidden=!identified||!isMultiply();
+ $('square').disabled=success||!identified||!isMultiply()||(mode==='guided'&&stage!==1);
+ $('hint').hidden=success||!identified||mode==='independent';$('check').hidden=!identified||selecting();$('check').disabled=success||!identified||selecting();$('next').classList.toggle('primary',success);$('check').textContent=inCombine()?(combineStep===4?'Check final answer':'Check total'):mode==='guided'?'Check step':'Check problem';
+ if(!identified){
+   $('workspace').innerHTML='<div class="operation-choices" aria-label="Choose an operation">'+Object.entries(opNames).map(([key,label])=>'<button type="button" data-operation="'+key+'">'+label+'</button>').join('')+'</div>';
+   return;
+ }
  const terms=ids(),available=movable();
  const slot=(idx,name)=>{const t=terms[slots[idx]];return '<button type="button" class="slot '+(t?'filled '+(t.g?'b':'a'):'')+'" data-slot="'+idx+'" aria-label="'+name+': '+(t?term(t.n,t.p)+' (press to remove)':'empty')+'" '+(available?'':'disabled')+'>'+(t?term(t.n,t.p):'□')+'</button>'};
  const input=(key,label,disabled=false)=>'<input class="math-entry" aria-label="'+label+'" spellcheck="false" autocomplete="off" autocapitalize="off" data-field="'+key+'" '+(disabled?'disabled':'')+'>';
- const calculation=validHeaders(slots)?compute(slots):null;
+ const calculation=totals();
  const powerIndex=calculation?calculation.products.findIndex(p=>p.p===2):-1;
  const cell=(idx)=>{
    const product=calculation?.products[idx];
@@ -89,17 +126,15 @@ function draw(){
    const locked=!!product&&(success||(mode==='guided'&&stage>=2));
    const shown=locked?(mode==='guided'&&stage>=3&&idx===powerIndex?{n:-calculation.raw,p:0}:product):null;
    const group=picks[idx];
-   const tag=group==='real'?'Real':group==='imag'?'Imaginary':'';
-   const tagHtml=tag?'<span class="group-tag">'+tag+'</span>':'';
-   const grouped=inCombine()?(selecting()&&!success?'<button type="button" class="group-button'+(group?' picked-'+group:'')+'" data-group-cell="'+idx+'" aria-pressed="'+!!group+'" aria-disabled="'+!!group+'" aria-label="'+cellNames[idx]+': '+term(shown.n,shown.p)+(tag?', '+tag+' selected':'')+'">'+mathTerm(shown.n,shown.p)+tagHtml+'</button>':'<span class="locked-product">'+mathTerm(shown.n,shown.p)+tagHtml+'</span>'):'';
+   const grouped=inCombine()?groupTile(idx,shown,selecting()&&!success):'';
    const contents=grouped||(locked?'<span class="locked-product">'+mathTerm(shown.n,shown.p)+'</span>':input('p'+idx,cellNames[idx]+' product',mode==='guided'&&stage===0));
    return '<td class="'+(highlight?'focus-cell ':inCombine()?'group-cell ':'')+(group?'picked-'+group:'')+'">'+contents+'</td>';
  };
  const chips=available?'<div class="chips" aria-label="Signed terms">'+terms.map(t=>'<button type="button" class="chip '+(t.g?'b':'a')+'" data-term="'+t.id+'" draggable="'+!slots.includes(t.id)+'" aria-pressed="'+(t.id===selected)+'" '+(slots.includes(t.id)?'disabled':'')+'>'+term(t.n,t.p)+'</button>').join('')+'</div>':'';
- const grid='<table aria-label="Multiplication box"><tbody><tr><td style="background:transparent;border:0" aria-hidden="true"></td><th scope="col">'+slot(0,'First top header')+'</th><th scope="col">'+slot(1,'Second top header')+'</th></tr><tr><th scope="row">'+slot(2,'First left header')+'</th>'+cell(0)+cell(1)+'</tr><tr><th scope="row">'+slot(3,'Second left header')+'</th>'+cell(2)+cell(3)+'</tr></tbody></table>';
+ const grid=!isMultiply()?'':'<table aria-label="Multiplication box"><tbody><tr><td style="background:transparent;border:0" aria-hidden="true"></td><th scope="col">'+slot(0,'First top header')+'</th><th scope="col">'+slot(1,'Second top header')+'</th></tr><tr><th scope="row">'+slot(2,'First left header')+'</th>'+cell(0)+cell(1)+'</tr><tr><th scope="row">'+slot(3,'Second left header')+'</th>'+cell(2)+cell(3)+'</tr></tbody></table>';
  const extra=(key,label,tip,disabled,formatted=label)=>'<div class="extra"><label><span>'+formatted+'</span>'+input(key,label,disabled)+'</label>'+(tip?'<p>'+tip+'</p>':'')+'</div>';
- const guidedPrompt=mode==='guided'&&calculation?'What does '+mathTerm(calculation.raw,2)+' simplify to?':'i² box simplifies to';
- const plainPrompt=mode==='guided'&&calculation?'What does '+term(calculation.raw,2)+' simplify to?':'i² box simplifies to';
+ const guidedPrompt=mode==='guided'&&isMultiply()&&calculation?'What does '+mathTerm(calculation.raw,2)+' simplify to?':'i² box simplifies to';
+ const plainPrompt=mode==='guided'&&isMultiply()&&calculation?'What does '+term(calculation.raw,2)+' simplify to?':'i² box simplifies to';
  function sumGroup(group){
    const real=group==='real';
    const selected=calculation.products.flatMap((p,i)=>picks[i]===group?[i===powerIndex?-p.n:p.n]:[]);
@@ -111,7 +146,18 @@ function draw(){
    return '<div class="extra '+group+'-total"><label><span>'+label+': '+expression+' = '+(done?mathTerm(sum,sum===0?0:p):'')+'</span>'+(done?'':input(key,label))+'</label></div>';
  }
  const grouping=inCombine()?(combineStep>=1?sumGroup('real'):'')+(combineStep>=3?sumGroup('imag'):''):'';
- $('workspace').innerHTML=chips+grid+(mode==='independent'||stage===2?extra('replace',plainPrompt,mode==='guided'?'':'Enter the replacement for the entire i² product.',success, guidedPrompt):'')+grouping+(mode==='independent'||(inCombine()&&combineStep===4)?extra('final','Final answer','Use a + bi form.',success):'');
+ let body;
+ if(isMultiply()){
+  body=chips+grid+(mode==='independent'||stage===2?extra('replace',plainPrompt,mode==='guided'?'':'Enter the replacement for the entire i² product.',success,guidedPrompt):'')+grouping;
+ }else if(stage===-1){
+  body=extra('flipReal','Opposite of '+term(factors[1][0],0),'',false,'Opposite of '+mathTerm(factors[1][0],0))
+      +extra('flipImag','Opposite of '+term(factors[1][1],1),'Keep i in your answer.',false,'Opposite of '+mathTerm(factors[1][1],1));
+ }else{
+  const rewritten=operation==='subtract'&&mode==='guided'?'<p class="rewrite-line">Rewritten: <span class="math">'+factor(factors[0])+' + '+factor(factors[1].map(n=>-n))+'</span></p>':'';
+  const board=inCombine()?'<div class="term-board" aria-label="Terms to combine">'+calculation.products.map((p,i)=>'<div class="term-card'+(picks[i]?' picked-'+picks[i]:'')+'">'+groupTile(i,p,selecting()&&!success)+'</div>').join('')+'</div>':'';
+  body=rewritten+board+grouping;
+ }
+ $('workspace').innerHTML=body+(mode==='independent'||(inCombine()&&combineStep===4)?extra('final','Final answer','Use a + bi form.',success):'');
  $('workspace').querySelectorAll('input').forEach(el=>el.value=displayEntry(values[el.dataset.field]??''));
 }
 function place(slotIndex,id){
@@ -123,7 +169,7 @@ function place(slotIndex,id){
 function announceWrong(msg,keys=[]){markInvalid(keys);say(msg,'bad');if(keys.length)$('workspace').querySelector('[data-field="'+keys[0]+'"]').focus()}
 function pickGroup(idx){
  if(!selecting()||success||picks[idx])return;
- const product=compute(slots).products[idx];
+ const product=totals().products[idx];
  const group=combineStep===0?'real':'imag';
  const actual=product.p===1?'imag':'real';
  if(group!==actual){say(group==='real'?'That term still has i. Select a real term.':'That is a real term. Select a term that still has i.','bad');return}
@@ -137,15 +183,22 @@ function pickGroup(idx){
  }
 }
 function submit(){
- if(success||selecting())return;
+ if(success||!identified||selecting())return;
  markInvalid([]);
- if((mode==='independent'||stage===0)&&!validHeaders(slots)){announceWrong(slots.includes(null)?'Fill all four headers first.':'Keep the two terms of each factor together on the same edge.');return}
- const c=compute(slots);
- if(mode==='independent'||stage===1){
+ if(stage===-1){
+   const [a,b]=factors[1], wrong=[];
+   if(!checkTerm(values.flipReal,-a,0))wrong.push('flipReal');
+   if(!checkTerm(values.flipImag,-b,1))wrong.push('flipImag');
+   if(wrong.length){announceWrong('Change the sign of each term in the second parentheses.',['flipReal','flipImag'].filter(k=>wrong.includes(k)));return}
+   stage=3;draw();say('Correct. Now the problem is addition.','good');$('step').focus();return;
+ }
+ if(isMultiply()&&(mode==='independent'||stage===0)&&!validHeaders(slots)){announceWrong(slots.includes(null)?'Fill all four headers first.':'Keep the two terms of each factor together on the same edge.');return}
+ const c=totals();
+ if(isMultiply()&&(mode==='independent'||stage===1)){
  const wrong=c.products.flatMap((p,i)=>checkTerm(values['p'+i],p.n,p.p)?[]:['p'+i]);
  if(wrong.length){announceWrong('Recheck the highlighted product'+(wrong.length===1?' box.':' boxes.'),wrong);return}
  }
- if((mode==='independent'||stage===2)&&!checkTerm(values.replace,-c.raw,0)){announceWrong('Recheck what the entire i² product becomes.',['replace']);return}
+ if(isMultiply()&&(mode==='independent'||stage===2)&&!checkTerm(values.replace,-c.raw,0)){announceWrong('Recheck what the entire i² product becomes.',['replace']);return}
  if(inCombine()&&(combineStep===1||combineStep===3)){
    const real=combineStep===1;
    const key=real?'realTotal':'imagTotal';
@@ -175,6 +228,7 @@ $('workspace').addEventListener('click',e=>{const b=e.target.closest('button');i
  if(b.dataset.term!==undefined){const id=Number(b.dataset.term);selected=selected===id?null:id;$('workspace').querySelectorAll('[data-term]').forEach(x=>x.setAttribute('aria-pressed',Number(x.dataset.term)===selected));say(selected===null?'':'Now choose a header spot.');}
  if(b.dataset.slot!==undefined)place(Number(b.dataset.slot),selected);
  if(b.dataset.groupCell!==undefined)pickGroup(Number(b.dataset.groupCell));
+ if(b.dataset.operation)chooseOperation(b.dataset.operation);
 });
 $('workspace').addEventListener('dragstart',e=>{const b=e.target.closest('[data-term]');if(b&&!b.disabled&&movable()){e.dataTransfer.setData('application/x-box-term',b.dataset.term);e.dataTransfer.effectAllowed='move'}});
 $('workspace').addEventListener('dragover',e=>{if(movable()&&e.target.closest('[data-slot]')&&Array.from(e.dataTransfer.types).includes('application/x-box-term'))e.preventDefault()});
@@ -195,10 +249,10 @@ $('square').addEventListener('click',()=>{
   field.setRangeText('²',at,end,'end');
   field.dispatchEvent(new Event('input',{bubbles:true}));
 });
-$('hint').addEventListener('click',()=>say(inCombine()?combineHints[combineStep]:hints[stage]));
+$('hint').addEventListener('click',()=>say(inCombine()?(!isMultiply()&&combineStep===0?'Look for the two plain numbers, without i.':combineHints[combineStep]):stage===-1?'Subtracting the second parentheses means multiplying each of its terms by −1.':hints[stage]));
 $('reset').addEventListener('click',()=>{restart();$('step').focus()});
-$('next').addEventListener('click',()=>{restart(randomProblem());$('step').focus()});
-restart();
+$('next').addEventListener('click',()=>{restart(randomProblem(),nextOperation());$('step').focus()});
+restart(example,nextOperation());
 </script>
 </body>
 </html>
