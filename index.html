@@ -21,7 +21,7 @@ table{border-collapse:separate;border-spacing:5px;width:100%;max-width:590px;mar
 .slot{width:100%;min-height:50px;padding:6px;border-style:dashed;background:#f7f9fe}.slot.filled{border-style:solid;background:#ebf1fd}.slot:disabled{opacity:1;color:var(--ink)}
 td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px;padding:6px}input{width:100%;min-width:0;min-height:44px;border:1px solid #8293af;border-radius:7px;background:#fff;color:var(--ink);padding:7px;text-align:center}input:disabled{border-color:transparent;background:transparent;opacity:1;color:var(--muted)}input[aria-invalid=true]{border:2px solid var(--bad);background:#fff2f2}
 .extra{margin:12px 0;background:#f5f7fc;border-radius:10px;padding:11px 12px}.extra label{font-weight:700;display:flex;flex-direction:column;align-items:flex-start;gap:3px}.math,.math-entry{font-family:Cambria Math,STIX Two Math,Georgia,serif;font-size:1.19rem}.math sup{font-size:.72em;line-height:0}.math-entry{font-size:1.19rem}.focus-cell{background:#edf1ff;border:2px solid #526be0}.locked-product{display:block;padding:6px 3px;color:var(--ink)}.group-cell{height:73px}.group-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:56px;padding:3px;border-radius:6px;color:var(--ink)}.group-button[aria-disabled="true"]{cursor:default}.group-tag{font-family:system-ui,sans-serif;font-size:.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.picked-real,.extra.real-total{background:#e2f2e7;color:#164a32;border:1px solid #7caf91}.picked-imag,.extra.imag-total{background:#f0e7ff;color:#4d2a7b;border:1px solid #aa90ca}.group-button:hover:not(:disabled).picked-real{background:#e2f2e7}.group-button:hover:not(:disabled).picked-imag{background:#f0e7ff}.group-button .math{color:inherit}.locked-product .group-tag{display:block}.extra input{max-width:220px;margin-top:6px;text-align:left}.extra p{font-size:.9rem;color:var(--muted);margin-top:4px}
-.actions{margin-top:12px}.square-tool{color:var(--brand);background:#f4f6ff;font-size:1.1rem;min-width:49px}.square-tool:disabled{opacity:.48}.feedback{margin-top:10px;min-height:1.45em;font-weight:650;color:var(--muted)}.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}summary{cursor:pointer;font-weight:650;color:var(--brand)}details{margin-top:14px;font-size:.9rem}details p{margin-top:5px;color:var(--muted)}
+.actions{margin-top:12px}.square-tool{color:var(--brand);background:#f4f6ff;font-size:1.1rem;min-width:49px}.square-tool:disabled{opacity:.48}.feedback{margin-top:10px;min-height:1.45em;font-weight:650;color:var(--muted)}.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.settings-grid label,.share-box label{display:block;font-weight:700}.settings-grid select,.settings-grid input,.share-box input{width:100%;font:inherit;color:var(--ink);min-height:44px;padding:7px;border:1px solid #8293af;border-radius:7px;background:#fff;text-align:left}.settings-grid .full{grid-column:1/-1}.share-box{margin-top:12px}.share-box .row{display:grid;grid-template-columns:minmax(0,1fr) auto;margin-top:5px}.settings-message{min-height:1.4em;font-weight:650}.settings-message.bad{color:var(--bad)}.setting-summary{font-size:.88rem;color:var(--muted);margin:8px 0 0}summary{cursor:pointer;font-weight:650;color:var(--brand)}details{margin-top:14px;font-size:.9rem}details p{margin-top:5px;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:430px){main{padding-inline:9px}.row{align-items:flex-start}.modes button{padding-inline:8px;font-size:.88rem}table{border-spacing:4px}td{padding:4px}.card{border-radius:13px}}
 </style>
@@ -31,13 +31,31 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
 <header><p class="eyebrow">Complex numbers</p><h1>Practice with complex numbers</h1><p class="intro">Choose the operation, then combine like terms or use the box method. Write your answer in <i>a</i> + <i>bi</i> form.</p></header>
 <section class="card" aria-label="Practice">
 <div class="row"><div class="modes" aria-label="Practice mode"><button class="mode" id="guided" data-mode="guided" aria-pressed="true">Guided Practice</button><button class="mode" id="independent" data-mode="independent" aria-pressed="false">Independent Practice</button></div><span class="count" id="count"></span></div>
-<div class="problem" id="problem"></div>
+<p class="setting-summary" id="setting-summary"></p><div class="problem" id="problem"></div>
 <form id="exercise" novalidate>
 <h2 id="step" tabindex="-1"></h2><p class="instruction" id="instruction"></p>
 <div id="workspace"></div>
 <div class="actions"><button class="primary" id="check" type="submit">Check</button><button id="square" class="square-tool" type="button" aria-label="Insert exponent 2" title="Insert ² in a product box">x²</button><button id="hint" type="button">Hint</button><button id="reset" type="button">Start over</button><button id="next" type="button">New problem</button></div>
 <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
 </form>
+<details id="teacher-settings" hidden>
+ <summary>Teacher settings</summary>
+ <p>These settings control the magnitudes and signs given in the original problem. Subtraction and simplification can still produce negative terms or answers.</p>
+ <form id="teacher-form" novalidate>
+  <div class="settings-grid">
+   <label>Smallest coefficient magnitude<input id="min-coef" type="number" min="1" max="20" inputmode="numeric" value="1"></label>
+   <label>Largest coefficient magnitude<input id="max-coef" type="number" min="1" max="20" inputmode="numeric" value="6"></label>
+   <label class="full">Starting signs<select id="coef-signs"><option value="random">Random signs</option><option value="positive">All positive</option></select></label>
+  </div>
+  <button type="submit">Apply settings</button>
+ </form>
+ <div class="share-box">
+  <label for="student-link">Student link for current settings</label>
+  <div class="row"><input id="student-link" type="url" readonly><button id="copy-link" type="button">Copy link</button></div>
+  <p>Share this link in Schoology. It opens with your settings and hides this panel.</p>
+ </div>
+ <p id="settings-message" class="settings-message" role="status"></p>
+</details>
 <details><summary>How do I type my answers?</summary><p>Type <b>i</b> for the imaginary unit. To type i², type <b>i</b> and click <b>x²</b>, or press <kbd>Shift</kbd> + <kbd>6</kbd> to type <b>^</b>, then type <b>2</b>. The box displays <b>i²</b> either way. For example, enter <b>−10i²</b> in a product box and <b>22-7i</b> for the final answer. Spaces don’t matter.</p></details>
 </section>
 </main>
@@ -45,6 +63,15 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
 'use strict';
 const $=id=>document.getElementById(id);
 const example=[[3,2],[4,-5]];
+const defaults={min:1,max:6,signs:'random'};
+function makePreset(min,max,signs){
+ if(!/^\d+$/.test(String(min??''))||!/^\d+$/.test(String(max??'')))return null;
+ min=Number(min);max=Number(max);
+ return Number.isInteger(min)&&Number.isInteger(max)&&min>=1&&max<=20&&min<=max&&['random','positive'].includes(signs)?{min,max,signs}:null;
+}
+const query=new URLSearchParams(location.search);
+const preset=query.get('practice')==='assigned'?makePreset(query.get('min'),query.get('max'),query.get('signs')):null;
+let settings=preset||defaults;
 let mode='guided', stage=0, solved=0, success=false, factors=example, slots=[], values={}, selected=null, lastProduct=null, combineStep=0, picks=[], operation=null, identified=false, mixBag=[];
 const opNames={add:'Add',subtract:'Subtract',multiply:'Multiply'};
 const opSigns={add:' + ',subtract:' − ',multiply:' '};
@@ -67,7 +94,20 @@ function norm(s){return String(s??'').toLowerCase().replace(/\s/g,'').replace(/[
 function checkTerm(s,n,p){s=norm(s);if(!p)return /^[+-]?\d+$/.test(s)&&Number(s)===n;const m=s.match(/^([+-]?)(\d*)i(\^2)?$/);return !!m&&Boolean(m[3])===(p===2)&&(m[1]==='-'?-1:1)*(m[2]===''?1:Number(m[2]))===n}
 function checkFinal(s,re,im){s=norm(s);if(im===0)return checkTerm(s,re,0)||new RegExp('^'+re+'[+-]0i$').test(s);if(re===0&&checkTerm(s,im,1))return true;const m=s.match(/^([+-]?\d+)([+-]\d*i)$/);return !!m&&checkTerm(m[1],re,0)&&checkTerm(m[2],im,1)}
 function say(s,kind=''){const el=$('feedback');el.textContent=s;el.className='feedback '+kind}
-function randomProblem(){const rnd=()=>{const n=1+Math.floor(Math.random()*6);return Math.random()<.48?-n:n};let f;do{f=[[rnd(),rnd()],[rnd(),rnd()]]}while(JSON.stringify(f)===JSON.stringify(factors));return f}
+function randomProblem(previous=factors){
+ const options=[];
+ for(let n=settings.min;n<=settings.max;n++){
+   options.push(n);
+   if(settings.signs==='random')options.push(-n);
+ }
+ const rnd=()=>options[Math.floor(Math.random()*options.length)];
+ const f=[[rnd(),rnd()],[rnd(),rnd()]];
+ if(previous&&options.length>1&&f.every((x,i)=>x.every((n,j)=>n===previous[i][j]))){
+   const offset=1+Math.floor(Math.random()*(options.length-1));
+   f[0][0]=options[(options.indexOf(f[0][0])+offset)%options.length];
+ }
+ return f;
+}
 function nextOperation(){
  if(!mixBag.length){
    mixBag=Object.keys(opNames);
@@ -103,6 +143,7 @@ function chooseOperation(op){
 }
 function selecting(){return inCombine()&&(combineStep===0||combineStep===2)}
 function draw(){
+ $('setting-summary').textContent=(preset?'Assigned settings: ':'Practice settings: ')+'coefficient magnitudes '+(settings.min===settings.max?settings.min:settings.min+'–'+settings.max)+' · '+(settings.signs==='positive'?'All positive':'Random signs');
  const original='<div class="original-expression"><span class="a">'+factor(factors[0])+'</span>'+opSigns[operation]+'<span class="b">'+factor(factors[1])+'</span></div>';
  const rewritten=identified&&operation==='subtract'&&mode==='guided'&&stage>=3
    ?'<div class="rewrite-line"><span class="sr">Rewritten as addition: </span><span aria-hidden="true">= </span><span class="a">'+factor(factors[0])+'</span> + <span class="b">'+factor(factors[1].map(n=>-n))+'</span></div>':'';
@@ -255,7 +296,28 @@ $('square').addEventListener('click',()=>{
 $('hint').addEventListener('click',()=>say(inCombine()?(!isMultiply()&&combineStep===0?'Look for the two plain numbers, without i.':combineHints[combineStep]):stage===-1?'Subtracting the second parentheses means multiplying each of its terms by −1.':hints[stage]));
 $('reset').addEventListener('click',()=>{restart();$('step').focus()});
 $('next').addEventListener('click',()=>{restart(randomProblem(),nextOperation());$('step').focus()});
-restart(example,nextOperation());
+function publishStudentLink(){
+ const url=new URL(location.href);
+ url.hash='';
+ url.search='';
+ url.searchParams.set('practice','assigned');url.searchParams.set('min',settings.min);url.searchParams.set('max',settings.max);url.searchParams.set('signs',settings.signs);
+ $('student-link').value=url.href;
+}
+function teacherMessage(s,bad=false){const el=$('settings-message');el.textContent=s;el.classList.toggle('bad',bad)}
+$('teacher-settings').hidden=!!preset;
+if(!preset)publishStudentLink();
+$('teacher-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const update=makePreset($('min-coef').value,$('max-coef').value,$('coef-signs').value);
+ if(!update){teacherMessage('Use whole numbers from 1 to 20, with the smallest no larger than the largest.',true);return}
+ settings=update;restart(randomProblem(),nextOperation());publishStudentLink();teacherMessage('Settings applied. The student link has been updated.');
+});
+$('copy-link').addEventListener('click',async()=>{
+ const field=$('student-link');
+ try{await navigator.clipboard.writeText(field.value);teacherMessage('Student link copied.')}
+ catch{field.focus();field.select();teacherMessage('Link selected. Press Ctrl+C or Command+C to copy it.')}
+});
+restart(preset?randomProblem(null):example,nextOperation());
 </script>
 </body>
 </html>
