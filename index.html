@@ -24,7 +24,7 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
 .actions{margin-top:12px}.square-tool{color:var(--brand);background:#f4f6ff;font-size:1.1rem;min-width:49px}.square-tool var,.square-tool sup{font-family:var(--math-font);font-weight:400}.square-tool sup{font-size:.7em;line-height:0}.square-tool:disabled{opacity:.48}.feedback{margin-top:10px;min-height:1.45em;font-weight:650;color:var(--muted)}.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.settings-grid label,.share-box label{display:block;font-weight:700}.settings-grid select,.settings-grid input,.share-box input{width:100%;font:inherit;color:var(--ink);min-height:44px;padding:7px;border:1px solid #8293af;border-radius:7px;background:#fff;text-align:left}.settings-grid .full{grid-column:1/-1}.share-box{margin-top:12px}.share-box .row{display:grid;grid-template-columns:minmax(0,1fr) auto;margin-top:5px}.settings-message{min-height:1.4em;font-weight:650}.settings-message.bad{color:var(--bad)}.setting-summary{font-size:.88rem;color:var(--muted);margin:8px 0 0}summary{cursor:pointer;font-weight:650;color:var(--brand)}details{margin-top:14px;font-size:.9rem}details p{margin-top:5px;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:430px){main{padding-inline:9px}.row{align-items:flex-start}.modes button{padding-inline:8px;font-size:.88rem}table{border-spacing:4px}td{padding:4px}.card{border-radius:13px}}
-[hidden]{display:none!important}.sections{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.sections button[aria-pressed="true"]{background:var(--brand);color:white;border-color:var(--brand)}.module label{display:block;font-weight:700}.module select,.module input{width:100%;font:inherit;min-height:44px;color:var(--ink);background:#fff;border:1px solid #8293af;border-radius:7px;text-align:left;padding:7px}.module label select,.module label input{margin-top:4px}.module #imag-kind-wrap{margin-top:10px;max-width:325px}.module .problem .math{font-size:inherit}.module .math-entry{font-family:var(--math-font);font-size:1.19rem}.radical > span{display:inline-block;border-top:.055em solid;line-height:.95;padding-inline:.07em;margin-inline-start:-.06em}.completion-summary{font-weight:750;font-size:1.15rem;margin:8px 0}.set-banner{padding:12px 14px;margin:0 0 14px;border:1px solid #9caede;border-radius:11px;background:#f5f7ff}.set-banner h2{overflow-wrap:anywhere}.set-banner p{color:var(--muted);margin:3px 0 0}.section-title{margin-bottom:10px}.broken-set{color:var(--bad);padding:9px 0;font-weight:700}@media(max-width:500px){.sections{gap:6px}.sections button{font-size:.84rem;padding-inline:8px}.draft-buttons button{padding-inline:7px}.share-box .row{grid-template-columns:1fr}.module .settings-grid{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}.sections{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.sections button[aria-pressed="true"]{background:var(--brand);color:white;border-color:var(--brand)}.module label{display:block;font-weight:700}.module select,.module input{width:100%;font:inherit;min-height:44px;color:var(--ink);background:#fff;border:1px solid #8293af;border-radius:7px;text-align:left;padding:7px}.module label select,.module label input{margin-top:4px}.module .problem .math{font-size:inherit}.module .math-entry{font-family:var(--math-font);font-size:1.19rem}.radical > span{display:inline-block;border-top:.055em solid;line-height:.95;padding-inline:.07em;margin-inline-start:-.06em}.completion-summary{font-weight:750;font-size:1.15rem;margin:8px 0}.set-banner{padding:12px 14px;margin:0 0 14px;border:1px solid #9caede;border-radius:11px;background:#f5f7ff}.set-banner h2{overflow-wrap:anywhere}.set-banner p{color:var(--muted);margin:3px 0 0}.section-title{margin-bottom:10px}.broken-set{color:var(--bad);padding:9px 0;font-weight:700}@media(max-width:500px){.sections{gap:6px}.sections button{font-size:.84rem;padding-inline:8px}.draft-buttons button{padding-inline:7px}.share-box .row{grid-template-columns:1fr}.module .settings-grid{grid-template-columns:minmax(0,1fr)}}
 #imag-answer-panel[data-result="incorrect"] #imag-answer{background:#ffe3e3;border-color:#a9343b;color:#6e1f26}
 #imag-answer-panel[data-result="correct"] #imag-answer{background:#dff3e5;border-color:#417f59;color:#174d32;opacity:1;-webkit-text-fill-color:#174d32}
 </style>
@@ -67,7 +67,6 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
 </section>
 <section class="card module" id="imag-practice" hidden aria-label="Imaginary Number Practice">
 <div class="row"><h2 id="imag-title" tabindex="-1">Imaginary Number Practice</h2><span class="count" id="imag-score"></span></div>
-<label id="imag-kind-wrap">Problem type <select id="imag-kind"><option value="mixed">Mixed</option><option value="root">Negative square roots</option><option value="unit">Single imaginary terms</option><option value="power">Powers of i</option><option value="scale">Real × imaginary</option><option value="iproduct">Imaginary × imaginary</option></select></label>
 <form id="imag-form" novalidate>
 <div class="problem" id="imag-expression"></div>
 <div class="extra" id="imag-answer-panel"><p id="imag-guide" hidden></p><label><span id="imag-answer-label">Simplified answer</span><input aria-describedby="imag-entry-help" class="math-entry" id="imag-answer" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p id="imag-entry-help">For example, type <b>15i</b> or <b>−15</b>. Leave out a coefficient of 1 before <i>i</i>.</p></div>
@@ -79,6 +78,7 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
  <p>Choose the size and signs of the numbers in new problems. For negative square roots, the range controls the number before it is squared. The number under the radical stays negative.</p>
  <form id="imag-teacher-form" novalidate>
   <div class="settings-grid">
+   <label class="full">Problem type <select id="imag-kind"><option value="mixed">Mixed</option><option value="root">Negative square roots</option><option value="unit">Single imaginary terms</option><option value="power">Powers of i</option><option value="scale">Real × imaginary</option><option value="iproduct">Imaginary × imaginary</option></select></label>
    <label>Smallest magnitude<input id="imag-min" type="number" min="1" max="20" inputmode="numeric" value="1"></label>
    <label>Largest magnitude<input id="imag-max" type="number" min="1" max="20" inputmode="numeric" value="15"></label>
    <label class="full">Starting signs<select id="imag-signs"><option value="random">Random signs</option><option value="positive">All positive</option></select></label>
@@ -114,7 +114,7 @@ const query=new URLSearchParams(location.search);
 const preset=query.get('practice')==='assigned'?makePreset(query.get('min'),query.get('max'),query.get('signs')):null;
 let settings=preset||defaults;
 const imagPreset=query.get('practice')==='imaginary'?makePreset(query.get('min'),query.get('max'),query.get('signs')):null;
-let imagSettings=imagPreset||{min:1,max:15,signs:'random'};
+let imagSettings=imagPreset||{min:1,max:15,signs:'random'}, imagKind='mixed';
 let mode='guided', stage=0, solved=0, success=false, factors=example, slots=[], values={}, selected=null, lastProduct=null, combineStep=0, picks=[], operation=null, identified=false, mixBag=[];
 const opNames={add:'Add',subtract:'Subtract',multiply:'Multiply'};
 const opSigns={add:' + ',subtract:' − ',multiply:' '};
@@ -406,7 +406,7 @@ const imaginaryHints={
 function rollImag(){
  const mag=()=>imagSettings.min+Math.floor(Math.random()*(imagSettings.max-imagSettings.min+1));
  const n=()=>{const m=mag();return imagSettings.signs==='random'&&Math.random()<.45?-m:m};
- const t=$('imag-kind').value, options=Object.keys(imaginaryHints);
+ const t=imagKind, options=Object.keys(imaginaryHints);
  let old=JSON.stringify(imagProblem);
  for(let i=0;i<12;i++){
   const k=t==='mixed'?options[Math.floor(Math.random()*options.length)]:t;
@@ -562,7 +562,7 @@ function publishImagLink(){
  url.hash='';url.search='';
  url.searchParams.set('practice','imaginary');
  for(const [key,value] of Object.entries(imagSettings))url.searchParams.set(key,value);
- url.searchParams.set('kind',$('imag-kind').value);
+ url.searchParams.set('kind',imagKind);
  $('imag-student-link').value=url.href;
 }
 function imagTeacherMessage(msg,bad=false){
@@ -573,10 +573,9 @@ $('imag-teacher-form').addEventListener('submit',e=>{
  if(assignment||imagPreset||preset)return;
  const update=makePreset($('imag-min').value,$('imag-max').value,$('imag-signs').value);
  if(!update){imagTeacherMessage('Use whole numbers from 1 to 20, with the smallest no larger than the largest.',true);return}
- imagSettings=update;newImag(rollImag());publishImagLink();imagTeacherMessage('Settings applied. The student link has been updated.');
+ imagSettings=update;imagKind=$('imag-kind').value;newImag(rollImag());publishImagLink();imagTeacherMessage('Settings applied. The student link has been updated.');
 });
 $('imag-copy-link').addEventListener('click',()=>copyCurrent($('imag-student-link'),imagTeacherMessage));
-$('imag-kind').addEventListener('change',()=>{if(!assignment&&!imagPreset){newImag(rollImag());publishImagLink()}});
 async function copyCurrent(field,notify){
  try{await navigator.clipboard.writeText(field.value);notify('Copied.')}
  catch{field.focus();field.select();notify('Text selected. Press Ctrl+C or Command+C to copy it.')}
@@ -594,7 +593,7 @@ document.querySelectorAll('[data-section]').forEach(b=>b.addEventListener('click
 }));
 if(assignment){
  $('set-banner').hidden=false;$('set-title').textContent=assignment.title;
- $('sections').hidden=true;$('imag-kind-wrap').hidden=true;
+ $('sections').hidden=true;
  try{
   const saved=Number(sessionStorage.getItem(loaded.key));
   if(Number.isInteger(saved)&&saved>=0&&saved<=assignment.items.length)cursor=saved;
@@ -605,8 +604,7 @@ if(assignment){
  if(loaded.invalid)$('broken-set').hidden=false;
  if(imagPreset){
   const kind=query.get('kind');
-  if(Object.hasOwn(imaginaryHints,kind))$('imag-kind').value=kind;
-  $('imag-kind').disabled=true;
+  if(Object.hasOwn(imaginaryHints,kind))imagKind=kind;
   newImag(rollImag());revealView('imag');
  }else newImag(firstImagExample);
  if(!preset&&!imagPreset)publishImagLink();
