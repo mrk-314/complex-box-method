@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Complex Numbers · Mixed Practice</title>
 <style>
-:root{color-scheme:light;--ink:#17223b;--muted:#46546e;--line:#b7c4d8;--brand:#283da1;--bg:#eef3fb;--good:#13613e;--bad:#922b31}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 system-ui,sans-serif}
+:root{color-scheme:light;--ui-font:"Trebuchet MS",Arial,sans-serif;--math-font:"Times New Roman",Times,"Liberation Serif",serif;--ink:#17223b;--muted:#46546e;--line:#b7c4d8;--brand:#283da1;--bg:#eef3fb;--good:#13613e;--bad:#922b31}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 var(--ui-font)}
 main{max-width:780px;margin:auto;padding:26px 16px 40px}
 h1,h2,p{margin:0}h1{font-size:clamp(1.7rem,5vw,2.65rem);line-height:1.08;letter-spacing:-.035em}h2{font-size:1.1rem}
 .eyebrow{font-size:.8rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--brand);margin-bottom:6px}.intro{margin:8px 0 18px;color:var(--muted)}
@@ -15,24 +15,24 @@ h1,h2,p{margin:0}h1{font-size:clamp(1.7rem,5vw,2.65rem);line-height:1.08;letter-
 button,input{font:inherit}button{min-height:44px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:8px 12px;font-weight:650;cursor:pointer}
 button:hover:not(:disabled){background:#eaf0ff}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #4768ec;outline-offset:2px}button:disabled{cursor:default}
 .mode[aria-pressed=true],button.primary{background:var(--brand);color:white;border-color:var(--brand)}button.primary:hover:not(:disabled){background:#1c2e80}button.primary:disabled{opacity:.55}
-.problem{text-align:center;font:700 clamp(1.7rem,6vw,2.65rem)/1.25 Georgia,serif;margin:16px 0;color:var(--ink)}.a{color:#633895}.b{color:#174d91}
+.problem{text-align:center;font:400 clamp(1.7rem,6vw,2.65rem)/1.25 var(--math-font);margin:16px 0;color:var(--ink)}.a{color:#633895}.b{color:#174d91}
 .instruction{margin:5px 0 10px;color:var(--muted)}.chips{margin-bottom:13px;min-height:44px}.chip{background:#f6f8fc;min-width:54px;touch-action:manipulation}.chip[aria-pressed=true]{outline:3px solid #4768ec;background:#e6edff}.chip:disabled{opacity:.45}
 table{border-collapse:separate;border-spacing:5px;width:100%;max-width:590px;margin:0 auto 8px;table-layout:fixed}tr:first-child td:first-child{width:24%}th,td{padding:0;text-align:center}
 .slot{width:100%;min-height:50px;padding:6px;border-style:dashed;background:#f7f9fe}.slot.filled{border-style:solid;background:#ebf1fd}.slot:disabled{opacity:1;color:var(--ink)}
 td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px;padding:6px}input{width:100%;min-width:0;min-height:44px;border:1px solid #8293af;border-radius:7px;background:#fff;color:var(--ink);padding:7px;text-align:center}input:disabled{border-color:transparent;background:transparent;opacity:1;color:var(--muted)}input[aria-invalid=true]{border:2px solid var(--bad);background:#fff2f2}
-.extra{margin:12px 0;background:#f5f7fc;border-radius:10px;padding:11px 12px}.extra label{font-weight:700;display:flex;flex-direction:column;align-items:flex-start;gap:3px}.math,.math-entry{font-family:Cambria Math,STIX Two Math,Georgia,serif;font-size:1.19rem}.math sup{font-size:.72em;line-height:0}.math-entry{font-size:1.19rem}.focus-cell{background:#edf1ff;border:2px solid #526be0}.locked-product{display:block;padding:6px 3px;color:var(--ink)}.group-cell{height:73px}.group-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:56px;padding:3px;border-radius:6px;color:var(--ink)}.group-button[aria-disabled="true"]{cursor:default}.group-tag{font-family:system-ui,sans-serif;font-size:.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.picked-real,.extra.real-total{background:#e2f2e7;color:#164a32;border:1px solid #7caf91}.picked-imag,.extra.imag-total{background:#f0e7ff;color:#4d2a7b;border:1px solid #aa90ca}.group-button:hover:not(:disabled).picked-real{background:#e2f2e7}.group-button:hover:not(:disabled).picked-imag{background:#f0e7ff}.group-button .math{color:inherit}.locked-product .group-tag{display:block}.extra input{max-width:220px;margin-top:6px;text-align:left}.extra p{font-size:.9rem;color:var(--muted);margin-top:4px}
-.actions{margin-top:12px}.square-tool{color:var(--brand);background:#f4f6ff;font-size:1.1rem;min-width:49px}.square-tool:disabled{opacity:.48}.feedback{margin-top:10px;min-height:1.45em;font-weight:650;color:var(--muted)}.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.settings-grid label,.share-box label{display:block;font-weight:700}.settings-grid select,.settings-grid input,.share-box input{width:100%;font:inherit;color:var(--ink);min-height:44px;padding:7px;border:1px solid #8293af;border-radius:7px;background:#fff;text-align:left}.settings-grid .full{grid-column:1/-1}.share-box{margin-top:12px}.share-box .row{display:grid;grid-template-columns:minmax(0,1fr) auto;margin-top:5px}.settings-message{min-height:1.4em;font-weight:650}.settings-message.bad{color:var(--bad)}.setting-summary{font-size:.88rem;color:var(--muted);margin:8px 0 0}summary{cursor:pointer;font-weight:650;color:var(--brand)}details{margin-top:14px;font-size:.9rem}details p{margin-top:5px;color:var(--muted)}
+.extra{margin:12px 0;background:#f5f7fc;border-radius:10px;padding:11px 12px}.extra label{font-weight:700;display:flex;flex-direction:column;align-items:flex-start;gap:3px}.math,.math-entry{font-family:var(--math-font);font-size:1.19rem}.math,.math-entry{font-weight:400}.math var,.problem var{font-style:italic}.math sup{font-size:.7em;line-height:0;font-style:normal}.math-entry{font-size:1.19rem}.focus-cell{background:#edf1ff;border:2px solid #526be0}.locked-product{display:block;padding:6px 3px;color:var(--ink)}.group-cell{height:73px}.group-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:56px;padding:3px;border-radius:6px;color:var(--ink)}.group-button[aria-disabled="true"]{cursor:default}.group-tag{font-family:var(--ui-font);font-size:.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.picked-real,.extra.real-total{background:#e2f2e7;color:#164a32;border:1px solid #7caf91}.picked-imag,.extra.imag-total{background:#f0e7ff;color:#4d2a7b;border:1px solid #aa90ca}.group-button:hover:not(:disabled).picked-real{background:#e2f2e7}.group-button:hover:not(:disabled).picked-imag{background:#f0e7ff}.group-button .math{color:inherit}.locked-product .group-tag{display:block}.extra input{max-width:220px;margin-top:6px;text-align:left}.extra p{font-size:.9rem;color:var(--muted);margin-top:4px}
+.actions{margin-top:12px}.square-tool{color:var(--brand);background:#f4f6ff;font-size:1.1rem;min-width:49px}.square-tool var,.square-tool sup{font-family:var(--math-font);font-weight:400}.square-tool sup{font-size:.7em;line-height:0}.square-tool:disabled{opacity:.48}.feedback{margin-top:10px;min-height:1.45em;font-weight:650;color:var(--muted)}.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.settings-grid label,.share-box label{display:block;font-weight:700}.settings-grid select,.settings-grid input,.share-box input{width:100%;font:inherit;color:var(--ink);min-height:44px;padding:7px;border:1px solid #8293af;border-radius:7px;background:#fff;text-align:left}.settings-grid .full{grid-column:1/-1}.share-box{margin-top:12px}.share-box .row{display:grid;grid-template-columns:minmax(0,1fr) auto;margin-top:5px}.settings-message{min-height:1.4em;font-weight:650}.settings-message.bad{color:var(--bad)}.setting-summary{font-size:.88rem;color:var(--muted);margin:8px 0 0}summary{cursor:pointer;font-weight:650;color:var(--brand)}details{margin-top:14px;font-size:.9rem}details p{margin-top:5px;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:430px){main{padding-inline:9px}.row{align-items:flex-start}.modes button{padding-inline:8px;font-size:.88rem}table{border-spacing:4px}td{padding:4px}.card{border-radius:13px}}
-[hidden]{display:none!important}.sections{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.sections button[aria-pressed="true"]{background:var(--brand);color:white;border-color:var(--brand)}.module label{display:block;font-weight:700}.module select,.module input{width:100%;font:inherit;min-height:44px;color:var(--ink);background:#fff;border:1px solid #8293af;border-radius:7px;text-align:left;padding:7px}.module label select,.module label input{margin-top:4px}.module #imag-kind-wrap{margin-top:10px;max-width:325px}.module .problem .math{font-size:inherit}.module .math-entry{font-family:Cambria Math,Georgia,serif;font-size:1.19rem}.radical > span{display:inline-block;border-top:.055em solid;line-height:.95;padding-inline:.07em;margin-inline-start:-.06em}.small{font-size:.88rem}.draft-head{margin-top:20px}.draft-head h2{margin-bottom:0}#draft-list{padding-inline-start:2rem;margin-block:8px 16px}#draft-list li{padding:6px 1px;border-bottom:1px solid #e1e8f2}#draft-list li::marker{font-weight:700;color:var(--muted)}.draft-problem,.draft-buttons{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;vertical-align:middle}.draft-problem{min-width:36%;padding:4px 12px 4px 0;font-family:Georgia,serif;font-size:1.1rem}.draft-buttons button{padding:4px 8px;font-size:.85rem}.draft-buttons button:disabled{opacity:.45}.draft-problem .math{font-size:inherit}.completion-summary{font-weight:750;font-size:1.15rem;margin:8px 0}.set-banner{padding:12px 14px;margin:0 0 14px;border:1px solid #9caede;border-radius:11px;background:#f5f7ff}.set-banner h2{overflow-wrap:anywhere}.set-banner p{color:var(--muted);margin:3px 0 0}.section-title{margin-bottom:10px}.broken-set{color:var(--bad);padding:9px 0;font-weight:700}@media(max-width:500px){.sections{gap:6px}.sections button{font-size:.84rem;padding-inline:8px}.draft-buttons button{padding-inline:7px}.share-box .row{grid-template-columns:1fr}.module .settings-grid{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}.sections{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.sections button[aria-pressed="true"]{background:var(--brand);color:white;border-color:var(--brand)}.module label{display:block;font-weight:700}.module select,.module input{width:100%;font:inherit;min-height:44px;color:var(--ink);background:#fff;border:1px solid #8293af;border-radius:7px;text-align:left;padding:7px}.module label select,.module label input{margin-top:4px}.module #imag-kind-wrap{margin-top:10px;max-width:325px}.module .problem .math{font-size:inherit}.module .math-entry{font-family:var(--math-font);font-size:1.19rem}.radical > span{display:inline-block;border-top:.055em solid;line-height:.95;padding-inline:.07em;margin-inline-start:-.06em}.completion-summary{font-weight:750;font-size:1.15rem;margin:8px 0}.set-banner{padding:12px 14px;margin:0 0 14px;border:1px solid #9caede;border-radius:11px;background:#f5f7ff}.set-banner h2{overflow-wrap:anywhere}.set-banner p{color:var(--muted);margin:3px 0 0}.section-title{margin-bottom:10px}.broken-set{color:var(--bad);padding:9px 0;font-weight:700}@media(max-width:500px){.sections{gap:6px}.sections button{font-size:.84rem;padding-inline:8px}.draft-buttons button{padding-inline:7px}.share-box .row{grid-template-columns:1fr}.module .settings-grid{grid-template-columns:minmax(0,1fr)}}
 #imag-answer-panel[data-result="incorrect"] #imag-answer{background:#ffe3e3;border-color:#a9343b;color:#6e1f26}
 #imag-answer-panel[data-result="correct"] #imag-answer{background:#dff3e5;border-color:#417f59;color:#174d32;opacity:1;-webkit-text-fill-color:#174d32}
 </style>
 </head>
 <body>
 <main>
-<header><p class="eyebrow">Math practice</p><h1>Imaginary &amp; complex numbers</h1><p class="intro">Simplify imaginary expressions, practice complex number operations, or build an assignment.</p></header>
-<nav class="sections" id="sections" aria-label="Practice sections"><button type="button" data-section="complex" aria-pressed="true">Complex Number Practice</button><button type="button" data-section="imag" aria-pressed="false">Imaginary Number Practice</button><button type="button" data-section="builder" aria-pressed="false">Assignment Builder</button></nav>
+<header><p class="eyebrow">Math practice</p><h1>Imaginary &amp; complex numbers</h1><p class="intro">Simplify imaginary expressions and practice operations with complex numbers.</p></header>
+<nav class="sections" id="sections" aria-label="Practice sections"><button type="button" data-section="complex" aria-pressed="true">Complex Number Practice</button><button type="button" data-section="imag" aria-pressed="false">Imaginary Number Practice</button></nav>
 <div id="set-banner" class="set-banner" hidden><h2 id="set-title"></h2><p id="set-progress" role="status"></p></div>
 <p id="broken-set" class="broken-set" hidden>This assignment link is incomplete or invalid. Ask your teacher for a fresh link. Free practice is still available below.</p>
 <section class="card" id="complex-practice" aria-label="Complex Number Practice">
@@ -42,7 +42,7 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
 <form id="exercise" novalidate>
 <h2 id="step" tabindex="-1"></h2><p class="instruction" id="instruction"></p>
 <div id="workspace"></div>
-<div class="actions"><button class="primary" id="check" type="submit">Check</button><button id="square" class="square-tool" type="button" aria-label="Insert exponent 2" title="Insert ² in a product box">x²</button><button id="hint" type="button">Hint</button><button id="reset" type="button">Start over</button><button id="next" type="button">New problem</button></div>
+<div class="actions"><button class="primary" id="check" type="submit">Check</button><button id="square" class="square-tool" type="button" aria-label="Insert exponent 2" title="Insert ² in a product box"><var>x</var><sup>2</sup></button><button id="hint" type="button">Hint</button><button id="reset" type="button">Start over</button><button id="next" type="button">New problem</button></div>
 <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
 </form>
 <details id="teacher-settings" hidden>
@@ -71,7 +71,7 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
 <form id="imag-form" novalidate>
 <div class="problem" id="imag-expression"></div>
 <div class="extra" id="imag-answer-panel"><p id="imag-guide" hidden></p><label><span id="imag-answer-label">Simplified answer</span><input aria-describedby="imag-entry-help" class="math-entry" id="imag-answer" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p id="imag-entry-help">For example, type <b>15i</b> or <b>−15</b>. Leave out a coefficient of 1 before <i>i</i>.</p></div>
-<div class="actions"><button id="imag-check" class="primary" type="submit">Check answer</button><button id="imag-square" class="square-tool" type="button" aria-label="Insert exponent 2" title="Insert ²" hidden>x²</button><button id="imag-hint" type="button">Hint</button><button id="imag-next" type="button">New problem</button></div>
+<div class="actions"><button id="imag-check" class="primary" type="submit">Check answer</button><button id="imag-square" class="square-tool" type="button" aria-label="Insert exponent 2" title="Insert ²" hidden><var>x</var><sup>2</sup></button><button id="imag-hint" type="button">Hint</button><button id="imag-next" type="button">New problem</button></div>
 <p id="imag-feedback" class="feedback" role="status"></p>
 </form>
 <details id="imag-teacher-settings" hidden>
@@ -92,24 +92,6 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
  </div>
  <p id="imag-settings-message" class="settings-message" role="status"></p>
 </details>
-</section>
-<section class="card module" id="builder" hidden aria-label="Assignment Builder">
-<h2 id="builder-title" tabindex="-1">Assignment Builder</h2>
-<p class="instruction">Choose the exact problems and the order students see them. You can mix both practice sections in one assignment.</p>
-<label>Assignment title<input id="assignment-name" type="text" maxlength="70" value="Complex Number Practice"></label>
-<p class="instruction small">The title travels in the link. Leave out student names or other private information.</p>
-<form id="build-form" novalidate>
-<div class="settings-grid">
-<label class="full">Problem type<select id="build-kind"><option value="root">Negative square root</option><option value="unit">Single imaginary term</option><option value="power">Coefficient times a power of i</option><option value="scale">Real × imaginary</option><option value="iproduct">Imaginary × imaginary</option><option value="complex">Complex number operations</option></select></label>
-<label id="build-op-wrap" class="full" hidden>Operation<select id="build-op"><option value="add">Add</option><option value="subtract">Subtract</option><option value="multiply">Multiply</option></select></label>
-</div>
-<div class="settings-grid" id="build-fields"></div><p class="instruction small" id="build-tip"></p>
-<div class="actions"><button type="submit" class="primary" id="save-problem">Add problem</button><button type="button" id="cancel-edit" hidden>Cancel edit</button><button type="button" id="add-worksheet">Add the 12 worksheet examples</button></div>
-</form>
-<div class="draft-head row"><h2>Student problem order</h2><span id="draft-count" class="count"></span></div>
-<p id="draft-empty" class="instruction">No problems added yet.</p><ol id="draft-list"></ol>
-<div class="share-box"><label for="assignment-link">Assignment link</label><div class="row"><input id="assignment-link" type="url" readonly><button id="copy-assignment" type="button">Copy assignment link</button></div><p>Post the link in Schoology. If you change the problem list later, copy and post the updated link.</p></div>
-<p class="settings-message" id="builder-message" role="status"></p>
 </section>
 <section class="card module" id="completion" hidden>
 <h2 id="completion-title" tabindex="-1">Assignment complete</h2>
@@ -145,9 +127,9 @@ const hints=['The colors show which terms belong to the same factor. Either fact
 const cellNames=['Top left','Top right','Bottom left','Bottom right'];
 const minus=n=>String(n).replace('-','−');
 function term(n,p,typed=false){if(p===0)return typed?String(n):minus(n);return (n===-1?(typed?'-':'−'):n===1?'':typed?String(n):minus(n))+'i'+(p===2?(typed?'^2':'²'):'')}
-function mathTerm(n,p){return '<span class="math">'+(p===0?minus(n):(n===-1?'−':n===1?'':minus(n))+'<i>i</i>'+(p===2?'<sup>2</sup>':''))+'</span>'}
+function mathTerm(n,p){return '<span class="math">'+(p===0?minus(n):(n===-1?'−':n===1?'':minus(n))+'<var>i</var>'+(p===2?'<sup>2</sup>':''))+'</span>'}
 function displayEntry(s){return s.replace(/\^2/g,'²').replace(/-/g,'−')}
-function factor([a,b]){return '('+minus(a)+(b<0?' − ':' + ')+term(Math.abs(b),1)+')'}
+function factor([a,b]){const m=Math.abs(b);return '('+minus(a)+(b<0?' − ':' + ')+(m===1?'':m)+'<var>i</var>)'}
 function ids(){return factors.flatMap((f,g)=>f.map((n,p)=>({id:g*2+p,g,p,n})))}
 function validHeaders(s){return s.length===4&&s.every(v=>Number.isInteger(v)&&v>=0&&v<4)&&new Set(s).size===4&&Math.floor(s[0]/2)===Math.floor(s[1]/2)&&Math.floor(s[2]/2)===Math.floor(s[3]/2)}
 function compute(s,ff=factors){const terms=ff.flatMap(f=>f.map((n,p)=>({n,p})));const products=[0,1,2,3].map(k=>{const t=terms[s[k%2]],l=terms[s[2+Math.floor(k/2)]];return {n:t.n*l.n,p:t.p+l.p}});const raw=products.find(x=>x.p===2).n;return {products,raw,re:products.find(x=>x.p===0).n-raw,im:products.filter(x=>x.p===1).reduce((acc,x)=>acc+x.n,0)}}
@@ -226,7 +208,7 @@ function draw(){
    return;
  }
  const terms=ids(),available=movable();
- const slot=(idx,name)=>{const t=terms[slots[idx]];return '<button type="button" class="slot '+(t?'filled '+(t.g?'b':'a'):'')+'" data-slot="'+idx+'" aria-label="'+name+': '+(t?term(t.n,t.p)+' (press to remove)':'empty')+'" '+(available?'':'disabled')+'>'+(t?term(t.n,t.p):'□')+'</button>'};
+ const slot=(idx,name)=>{const t=terms[slots[idx]];return '<button type="button" class="slot '+(t?'filled '+(t.g?'b':'a'):'')+'" data-slot="'+idx+'" aria-label="'+name+': '+(t?term(t.n,t.p)+' (press to remove)':'empty')+'" '+(available?'':'disabled')+'>'+(t?mathTerm(t.n,t.p):'□')+'</button>'};
  const input=(key,label,disabled=false)=>'<input class="math-entry" aria-label="'+label+'" spellcheck="false" autocomplete="off" autocapitalize="off" data-field="'+key+'" '+(disabled?'disabled':'')+'>';
  const calculation=totals();
  const powerIndex=calculation?calculation.products.findIndex(p=>p.p===2):-1;
@@ -240,7 +222,7 @@ function draw(){
    const contents=grouped||(locked?'<span class="locked-product">'+mathTerm(shown.n,shown.p)+'</span>':input('p'+idx,cellNames[idx]+' product',mode==='guided'&&stage===0));
    return '<td class="'+(highlight?'focus-cell ':inCombine()?'group-cell ':'')+(group?'picked-'+group:'')+'">'+contents+'</td>';
  };
- const chips=available?'<div class="chips" aria-label="Signed terms">'+terms.map(t=>'<button type="button" class="chip '+(t.g?'b':'a')+'" data-term="'+t.id+'" draggable="'+!slots.includes(t.id)+'" aria-pressed="'+(t.id===selected)+'" '+(slots.includes(t.id)?'disabled':'')+'>'+term(t.n,t.p)+'</button>').join('')+'</div>':'';
+ const chips=available?'<div class="chips" aria-label="Signed terms">'+terms.map(t=>'<button type="button" class="chip '+(t.g?'b':'a')+'" data-term="'+t.id+'" draggable="'+!slots.includes(t.id)+'" aria-pressed="'+(t.id===selected)+'" '+(slots.includes(t.id)?'disabled':'')+'>'+mathTerm(t.n,t.p)+'</button>').join('')+'</div>':'';
  const grid=!isMultiply()?'':'<table aria-label="Multiplication box"><tbody><tr><td style="background:transparent;border:0" aria-hidden="true"></td><th scope="col">'+slot(0,'First top header')+'</th><th scope="col">'+slot(1,'Second top header')+'</th></tr><tr><th scope="row">'+slot(2,'First left header')+'</th>'+cell(0)+cell(1)+'</tr><tr><th scope="row">'+slot(3,'Second left header')+'</th>'+cell(2)+cell(3)+'</tr></tbody></table>';
  const extra=(key,label,tip,disabled,formatted=label)=>'<div class="extra"><label><span>'+formatted+'</span>'+input(key,label,disabled)+'</label>'+(tip?'<p>'+tip+'</p>':'')+'</div>';
  const guidedPrompt=mode==='guided'&&isMultiply()&&calculation?'What does '+mathTerm(calculation.raw,2)+' simplify to?':'i² box simplifies to';
@@ -383,15 +365,7 @@ $('copy-link').addEventListener('click',async()=>{
  catch{field.focus();field.select();teacherMessage('Link selected. Press Ctrl+C or Command+C to copy it.')}
 });
 const MAX_SET=24;
-const model={
- root:{label:'Negative square root',fields:['Positive number under the radical']},
- unit:{label:'Single imaginary term',fields:['Coefficient of i']},
- power:{label:'Coefficient times a power of i',fields:['Coefficient','Exponent (0–12)']},
- scale:{label:'Real × imaginary',fields:['Real factor','Coefficient of i']},
- iproduct:{label:'Imaginary × imaginary',fields:['First coefficient of i','Second coefficient of i']},
- complex:{label:'Complex number operations',fields:['First real part','First coefficient of i','Second real part','Second coefficient of i']}
-};
-const worksheet=[['root',225],['root',16],['root',9],['root',144],['unit',7],['power',15,2],['power',5,2],['power',-13,2],['iproduct',8,3],['scale',6,8],['iproduct',10,-7],['scale',-6,5]];
+const firstImagExample=['root',225];
 function safeProblem(p){
  if(!Array.isArray(p))return false;
  const [k,a,b,c,d,e]=p;
@@ -410,7 +384,7 @@ function showProblem(p){
  if(k==='complex')return factor([b,c])+opSigns[a]+factor([d,e]);
  if(k==='root')return '<span class="radical">√<span>−'+a+'</span></span>';
  if(k==='unit')return mathTerm(a,1);
- if(k==='power')return '<span class="math">'+(a===1?'':a===-1?'−':minus(a))+'<i>i</i>'+(b===1?'':'<sup>'+b+'</sup>')+'</span>';
+ if(k==='power')return '<span class="math">'+(a===1?'':a===-1?'−':minus(a))+'<var>i</var>'+(b===1?'':'<sup>'+b+'</sup>')+'</span>';
  return k==='scale'?minus(a)+'('+mathTerm(b,1)+')':'('+mathTerm(a,1)+')('+mathTerm(b,1)+')';
 }
 function imaginaryAnswer(p){
@@ -451,10 +425,10 @@ function readSet(){
  }catch{return {assignment:null,invalid:true,key:''}}
 }
 const loaded=readSet(), assignment=loaded.assignment;
-let view='complex', cursor=0, complete=false, imagProblem=worksheet[0], imagDone=false, imagCount=0, linkedDraft=[], editing=-1;
+let view='complex', cursor=0, complete=false, imagProblem=firstImagExample, imagDone=false, imagCount=0;
 function revealView(next){
  view=next;
- $('complex-practice').hidden=view!=='complex';$('imag-practice').hidden=view!=='imag';$('builder').hidden=view!=='builder';$('completion').hidden=view!=='complete';
+ $('complex-practice').hidden=view!=='complex';$('imag-practice').hidden=view!=='imag';$('completion').hidden=view!=='complete';
  document.querySelectorAll('[data-section]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.section===view));
 }
 function doneNow(){return view==='complex'?success:view==='imag'?imagDone:false}
@@ -507,7 +481,7 @@ function setImagStage(stage){
  $('imag-check').textContent=stage===1?'Check step':'Check answer';
  label.textContent=stage===1?'Product before simplifying':'Simplified answer';
  const [,a,b]=imagProblem;
- guide.innerHTML=stage===1?'Step 1 of 2: Multiply the coefficients '+minus(a)+' and '+minus(b)+'. Write <i>i</i> · <i>i</i> as <i>i</i><sup>2</sup>.':stage===2?'Step 2 of 2: What does '+mathTerm(a*b,2)+' simplify to?':'';
+ guide.innerHTML=stage===1?'Step 1 of 2: Multiply the coefficients '+minus(a)+' and '+minus(b)+'. Write <span class="math"><var>i</var> · <var>i</var></span> as '+mathTerm(1,2)+'.':stage===2?'Step 2 of 2: What does '+mathTerm(a*b,2)+' simplify to?':'';
  $('imag-entry-help').innerHTML=stage===1?'Use <b>x²</b>, or press <kbd>Shift</kbd> + <kbd>6</kbd> and then <b>2</b>. Leave out a coefficient of 1 before <i>i</i>.':stage===2?'Enter the final answer as a real number.':imagEntryHelp;
  answer.value='';setImagResult('');
 }
@@ -603,82 +577,10 @@ $('imag-teacher-form').addEventListener('submit',e=>{
 });
 $('imag-copy-link').addEventListener('click',()=>copyCurrent($('imag-student-link'),imagTeacherMessage));
 $('imag-kind').addEventListener('change',()=>{if(!assignment&&!imagPreset){newImag(rollImag());publishImagLink()}});
-function tellBuilder(s,bad=false){const el=$('builder-message');el.textContent=s;el.classList.toggle('bad',bad)}
-function drawFields(values=[]){
- const kind=$('build-kind').value;
- $('build-op-wrap').hidden=kind!=='complex';
- $('build-fields').innerHTML=model[kind].fields.map((x,i)=>'<label>'+x+'<input type="number" inputmode="numeric" step="1" data-coef="'+i+'" required></label>').join('');
- $('build-fields').querySelectorAll('input').forEach((x,i)=>{x.value=values[i]??''});
- $('build-tip').textContent=kind==='root'?'Enter a positive perfect square, such as 225 for √−225.':kind==='complex'?'Use nonzero integers from −20 to 20 in each box.':kind==='power'?'Use a nonzero coefficient from −50 to 50 and an exponent from 0 to 12.':'Use nonzero integers from −50 to 50.';
-}
-function builderDraftLink(){
- const title=$('assignment-name').value.trim().slice(0,70)||'Complex Number Practice';
- if(!linkedDraft.length){$('assignment-link').value='';$('copy-assignment').disabled=true;return}
- const url=new URL(location.href);
- url.search='';url.hash='set='+encodeURIComponent(JSON.stringify({v:1,title,items:linkedDraft}));
- $('assignment-link').value=url.href;$('copy-assignment').disabled=false;
-}
-function saveDraft(){
- try{localStorage.setItem('complex-practice-teacher-draft',JSON.stringify({title:$('assignment-name').value,items:linkedDraft}))}catch{}
-}
-function restoreDraft(){
- try{
-  const d=JSON.parse(localStorage.getItem('complex-practice-teacher-draft')||'null');
-  if(d&&Array.isArray(d.items)&&d.items.length<=MAX_SET&&d.items.every(safeProblem)){
-   linkedDraft=d.items;
-   if(typeof d.title==='string')$('assignment-name').value=d.title.slice(0,70);
-  }
- }catch{}
-}
-function drawDraft(){
- $('draft-count').textContent=linkedDraft.length+' of '+MAX_SET+' problems';
- $('draft-list').innerHTML=linkedDraft.map((p,i)=>'<li><span class="draft-problem">'+showProblem(p)+'</span><span class="draft-buttons"><button type="button" data-edit="'+i+'" aria-label="Edit problem '+(i+1)+'">Edit</button><button type="button" data-up="'+i+'" aria-label="Move problem '+(i+1)+' up" '+(i===0?'disabled':'')+'>↑</button><button type="button" data-down="'+i+'" aria-label="Move problem '+(i+1)+' down" '+(i===linkedDraft.length-1?'disabled':'')+'>↓</button><button type="button" data-remove="'+i+'" aria-label="Remove problem '+(i+1)+'">Remove</button></span></li>').join('');
- $('draft-empty').hidden=!!linkedDraft.length;
- builderDraftLink();saveDraft();
-}
-function endEdit(clear=true){
- editing=-1;$('save-problem').textContent='Add problem';$('cancel-edit').hidden=true;
- if(clear)drawFields();
-}
-$('build-kind').addEventListener('change',()=>drawFields());
-$('assignment-name').addEventListener('input',()=>{builderDraftLink();saveDraft()});
-$('cancel-edit').addEventListener('click',()=>{endEdit();tellBuilder('Edit canceled.')});
-$('build-form').addEventListener('submit',e=>{
- e.preventDefault();
- const kind=$('build-kind').value, inputs=[...$('build-fields').querySelectorAll('input')];
- const values=inputs.map(el=>el.value.trim()!==''?Number(el.value):NaN);
- const p=kind==='complex'?[kind,$('build-op').value,...values]:[kind,...values];
- if(!safeProblem(p)){tellBuilder('Check the numbers and ranges above, then try again.',true);return}
- if(editing<0&&linkedDraft.length===MAX_SET){tellBuilder('This assignment already has '+MAX_SET+' problems.',true);return}
- const changed=editing>=0;
- if(changed)linkedDraft[editing]=p;else linkedDraft.push(p);
- endEdit();drawDraft();tellBuilder(changed?'Problem updated.':'Problem added.');$('build-fields').querySelector('input').focus();
-});
-$('add-worksheet').addEventListener('click',()=>{
- if(linkedDraft.length+worksheet.length>MAX_SET){tellBuilder('Not enough room for all 12 worksheet examples. Remove some problems first.',true);return}
- linkedDraft.push(...worksheet);endEdit();drawDraft();tellBuilder('Added all 12 worksheet examples in order.');
-});
-$('draft-list').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b||b.disabled)return;
- if(b.dataset.edit!==undefined){
-  editing=Number(b.dataset.edit);const [kind,...v]=linkedDraft[editing];$('build-kind').value=kind;
-  if(kind==='complex')$('build-op').value=v.shift();
-  drawFields(v);$('save-problem').textContent='Save changes';$('cancel-edit').hidden=false;
-  tellBuilder('Editing problem '+(editing+1)+'.');$('build-fields').querySelector('input').focus();return;
- }
- if(b.dataset.remove!==undefined){linkedDraft.splice(Number(b.dataset.remove),1);tellBuilder('Problem removed.')}
- else{
-  const i=Number(b.dataset.up??b.dataset.down),j=i+(b.dataset.up!==undefined?-1:1);
-  [linkedDraft[i],linkedDraft[j]]=[linkedDraft[j],linkedDraft[i]];
-  tellBuilder('Problem moved to position '+(j+1)+'.');
- }
- endEdit();drawDraft();
-});
 async function copyCurrent(field,notify){
  try{await navigator.clipboard.writeText(field.value);notify('Copied.')}
  catch{field.focus();field.select();notify('Text selected. Press Ctrl+C or Command+C to copy it.')}
 }
-$('copy-assignment').addEventListener('click',()=>copyCurrent($('assignment-link'),tellBuilder));
 $('copy-completion').addEventListener('click',async()=>{
  const msg=$('completion-text').textContent;
  try{await navigator.clipboard.writeText(msg);$('completion-feedback').textContent='Completion summary copied.'}
@@ -687,7 +589,7 @@ $('copy-completion').addEventListener('click',async()=>{
 document.querySelectorAll('[data-section]').forEach(b=>b.addEventListener('click',()=>{
  if(assignment||preset||imagPreset)return;
  revealView(b.dataset.section);
- const focus={complex:'step',imag:'imag-title',builder:'builder-title'};
+ const focus={complex:'step',imag:'imag-title'};
  $(focus[view]).focus();
 }));
 if(assignment){
@@ -706,8 +608,8 @@ if(assignment){
   if(Object.hasOwn(imaginaryHints,kind))$('imag-kind').value=kind;
   $('imag-kind').disabled=true;
   newImag(rollImag());revealView('imag');
- }else newImag(worksheet[0]);
- if(!preset&&!imagPreset){restoreDraft();drawFields();drawDraft();publishImagLink()}
+ }else newImag(firstImagExample);
+ if(!preset&&!imagPreset)publishImagLink();
  restart(preset?randomProblem(null):example,nextOperation());
 }
 
