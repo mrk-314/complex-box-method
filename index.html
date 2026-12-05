@@ -25,7 +25,11 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:430px){main{padding-inline:9px}.row{align-items:flex-start}.modes button{padding-inline:8px;font-size:.88rem}table{border-spacing:4px}td{padding:4px}.card{border-radius:13px}}
 [hidden]{display:none!important}.sections{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.sections button[aria-pressed="true"]{background:var(--brand);color:white;border-color:var(--brand)}.module label{display:block;font-weight:700}.module select,.module input{width:100%;font:inherit;min-height:44px;color:var(--ink);background:#fff;border:1px solid #8293af;border-radius:7px;text-align:left;padding:7px}.module label select,.module label input{margin-top:4px}.module #imag-kind-wrap{margin-top:10px;max-width:325px}.module .problem .math{font-size:inherit}.module .math-entry{font-family:Cambria Math,Georgia,serif;font-size:1.19rem}.radical > span{display:inline-block;border-top:.055em solid;line-height:.95;padding-inline:.07em;margin-inline-start:-.06em}.small{font-size:.88rem}.draft-head{margin-top:20px}.draft-head h2{margin-bottom:0}#draft-list{padding-inline-start:2rem;margin-block:8px 16px}#draft-list li{padding:6px 1px;border-bottom:1px solid #e1e8f2}#draft-list li::marker{font-weight:700;color:var(--muted)}.draft-problem,.draft-buttons{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;vertical-align:middle}.draft-problem{min-width:36%;padding:4px 12px 4px 0;font-family:Georgia,serif;font-size:1.1rem}.draft-buttons button{padding:4px 8px;font-size:.85rem}.draft-buttons button:disabled{opacity:.45}.draft-problem .math{font-size:inherit}.completion-summary{font-weight:750;font-size:1.15rem;margin:8px 0}.set-banner{padding:12px 14px;margin:0 0 14px;border:1px solid #9caede;border-radius:11px;background:#f5f7ff}.set-banner h2{overflow-wrap:anywhere}.set-banner p{color:var(--muted);margin:3px 0 0}.section-title{margin-bottom:10px}.broken-set{color:var(--bad);padding:9px 0;font-weight:700}@media(max-width:500px){.sections{gap:6px}.sections button{font-size:.84rem;padding-inline:8px}.draft-buttons button{padding-inline:7px}.share-box .row{grid-template-columns:1fr}.module .settings-grid{grid-template-columns:minmax(0,1fr)}}
-#imag-answer[aria-invalid="true"]{background:#fff0f0;border-color:#b54a50;color:#6e1f26}#imag-answer[data-correct="true"]{background:#e9f7ee;border:2px solid #538d6a;color:#174d32;opacity:1;-webkit-text-fill-color:#174d32}
+#imag-answer-panel{border:2px solid transparent}
+#imag-answer-panel[data-result="incorrect"]{background:#ffe3e3;border-color:#b54a50}
+#imag-answer-panel[data-result="correct"]{background:#dff3e5;border-color:#538d6a}
+#imag-answer-panel[data-result="incorrect"] #imag-answer{background:#fff2f2;border-color:#a9343b;color:#6e1f26}
+#imag-answer-panel[data-result="correct"] #imag-answer{background:#f0fbf3;border-color:#417f59;color:#174d32;opacity:1;-webkit-text-fill-color:#174d32}
 </style>
 </head>
 <body>
@@ -69,7 +73,7 @@ td{background:#f0f4fb;border:1px solid var(--line);border-radius:9px;height:67px
 <label id="imag-kind-wrap">Problem type <select id="imag-kind"><option value="mixed">Mixed</option><option value="root">Negative square roots</option><option value="unit">Single imaginary terms</option><option value="power">Powers of i</option><option value="scale">Real × imaginary</option><option value="iproduct">Imaginary × imaginary</option></select></label>
 <form id="imag-form" novalidate>
 <div class="problem" id="imag-expression"></div>
-<div class="extra"><label>Simplified answer<input class="math-entry" id="imag-answer" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p>For example, type <b>15i</b> or <b>−15</b>. Leave out a coefficient of 1 before <i>i</i>.</p></div>
+<div class="extra" id="imag-answer-panel"><label>Simplified answer<input class="math-entry" id="imag-answer" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p>For example, type <b>15i</b> or <b>−15</b>. Leave out a coefficient of 1 before <i>i</i>.</p></div>
 <div class="actions"><button id="imag-check" class="primary" type="submit">Check answer</button><button id="imag-hint" type="button">Hint</button><button id="imag-next" type="button">New problem</button></div>
 <p id="imag-feedback" class="feedback" role="status"></p>
 </form>
@@ -468,10 +472,17 @@ function loadAssigned(focus){
  }
  showProgress();
 }
+function setImagResult(result){
+ const panel=$('imag-answer-panel'), answer=$('imag-answer');
+ if(result)panel.dataset.result=result;
+ else panel.removeAttribute('data-result');
+ if(result==='incorrect')answer.setAttribute('aria-invalid','true');
+ else answer.removeAttribute('aria-invalid');
+}
 function newImag(p){
  imagProblem=p;imagDone=false;
  $('imag-expression').innerHTML=showProblem(p);
- $('imag-answer').value='';$('imag-answer').removeAttribute('aria-invalid');$('imag-answer').removeAttribute('data-correct');$('imag-answer').disabled=false;
+ $('imag-answer').value='';setImagResult('');$('imag-answer').disabled=false;
  $('imag-check').disabled=false;$('imag-hint').disabled=false;
  $('imag-next').disabled=!!assignment;$('imag-next').textContent=assignment?'Next problem':'New problem';
  $('imag-score').textContent=assignment?'':imagCount+' solved this session';
@@ -484,11 +495,11 @@ $('imag-form').addEventListener('submit',e=>{
  e.preventDefault();if(imagDone)return;
  const el=$('imag-answer'), an=imaginaryAnswer(imagProblem);
  if(!checkTerm(el.value,an.n,an.p)){
-  el.setAttribute('aria-invalid','true');
+  setImagResult('incorrect');
   imagFeedback('Not quite. Simplify to one real or imaginary term, then try again.','bad');el.focus();return;
  }
  imagDone=true;imagCount++;
- el.removeAttribute('aria-invalid');el.dataset.correct='true';el.disabled=true;$('imag-check').disabled=true;$('imag-hint').disabled=true;$('imag-next').disabled=false;
+ setImagResult('correct');el.disabled=true;$('imag-check').disabled=true;$('imag-hint').disabled=true;$('imag-next').disabled=false;
  $('imag-next').textContent=assignment&&cursor===assignment.items.length-1?'See completion':assignment?'Next problem':'New problem';
  $('imag-score').textContent=assignment?'':imagCount+' solved this session';
  imagFeedback('Correct!','good');recordCompletion();$('imag-next').focus();
@@ -497,8 +508,7 @@ $('imag-answer').addEventListener('input',e=>{
  const el=e.target;if(e.isComposing)return;
  const raw=el.value,next=displayEntry(raw);
  if(raw!==next){const at=displayEntry(raw.slice(0,el.selectionStart??raw.length)).length;el.value=next;el.setSelectionRange(at,at)}
- if(el.getAttribute('aria-invalid')==='true')imagFeedback('');
- el.removeAttribute('aria-invalid');
+ if(el.getAttribute('aria-invalid')==='true'){setImagResult('');imagFeedback('')}
 });
 $('imag-hint').addEventListener('click',()=>imagFeedback(imaginaryHints[imagProblem[0]]));
 $('imag-next').addEventListener('click',()=>{if(assignment)nextAssigned();else{newImag(rollImag());$('imag-answer').focus()}});
